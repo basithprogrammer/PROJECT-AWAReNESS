@@ -1,0 +1,848 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPOST Security Awareness Training System — Admin Console</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="Awarnessprogram.css"/>
+</head>
+<body>
+  <!-- ========================================================================
+       TOP CORPORATE HEADER
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="brand">
+      <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Toggle navigation">
+        ☰
+      </button>
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          <span>KPOST Security Awareness Admin</span>
+          <span class="pill-api"><span class="dot-live"></span>REST API MODE</span>
+        </div>
+        <div class="brand-sub">Information Security Governance &amp; Compliance Console</div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="db-guard-chip">
+        <span style="color:#fbbf24;">●</span>
+        <span class="mono">Zero Direct MySQL • API Gateway Only</span>
+      </div>
+      <div class="admin-profile">
+        <div class="avatar">SA</div>
+        <div style="line-height:1.2;">
+          <div style="font-size:11.5px;font-weight:600;color:#f8fafc;">sec_admin@kpost.internal</div>
+          <div class="mono" style="font-size:10px;color:#94a3b8;">SEC_AWARENESS_ADMIN</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN APPLICATION SHELL
+       ======================================================================== -->
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-label">Administration Screens</div>
+        <button type="button" class="nav-btn active" data-tab="programs">
+          <span class="nav-btn-left">
+            <span>1. Awareness Programs</span>
+          </span>
+          <span class="nav-count" id="nav-count-programs">4</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="questions">
+          <span class="nav-btn-left">
+            <span>2. Question &amp; Option Bank</span>
+          </span>
+          <span class="nav-count" id="nav-count-questions">3</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="assignments">
+          <span class="nav-btn-left">
+            <span>3. User Assignments</span>
+          </span>
+          <span class="nav-count" id="nav-count-assignments">5</span>
+        </button>
+
+        <div class="nav-label" style="margin-top:12px;border-top:1px solid #334155;padding-top:12px;">
+          Architecture &amp; Specs
+        </div>
+        <button type="button" class="nav-btn" data-tab="specs">
+          <span class="nav-btn-left">
+            <span>4. API Contracts &amp; Guide</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="sidebar-note">
+        <div class="sidebar-note-title">🔒 Security Boundary</div>
+        <p style="line-height:1.45;">
+          Browser never connects directly to MySQL. Employee lookups query read-only <code style="color:#93c5fd;">it_db.users</code> API proxy and store integer <code style="color:#93c5fd;">user_id</code> only.
+        </p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="workspace">
+      <!-- ====================================================================
+           SCREEN 1: AWARENESS PROGRAM MANAGEMENT (`awareness_program`)
+           ==================================================================== -->
+      <section class="screen-panel active" id="screen-programs">
+        <div class="card page-header">
+          <div>
+            <div class="page-title-row">
+              <h1 class="page-title">Awareness Program Management</h1>
+              <span class="table-tag">table: awareness_program</span>
+            </div>
+            <p class="page-desc">
+              Manage training curricula, upload PPT/PPTX decks to Google Cloud Storage with client-side SHA-256 verification, and configure quiz/acknowledgement thresholds.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-new-program">
+            + New Awareness Program
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="card filter-bar">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="prog-search" placeholder="Search by title, version, or PPT filename..." />
+          </div>
+          <div class="filter-group">
+            <select id="prog-filter-status">
+              <option value="ALL">All Statuses</option>
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="DRAFT">DRAFT</option>
+              <option value="ARCHIVED">ARCHIVED</option>
+            </select>
+            <select id="prog-filter-type">
+              <option value="ALL">All Training Types</option>
+              <option value="PHISHING">PHISHING</option>
+              <option value="DATA_PRIVACY">DATA_PRIVACY</option>
+              <option value="PASSWORD_HYGIENE">PASSWORD_HYGIENE</option>
+              <option value="MALWARE">MALWARE</option>
+              <option value="PHYSICAL_SECURITY">PHYSICAL_SECURITY</option>
+              <option value="COMPLIANCE">COMPLIANCE</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Program Data Grid -->
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID / Program Title</th>
+                <th>Training Type</th>
+                <th>GCS Deck &amp; SHA-256</th>
+                <th>Quiz &amp; Acknowledgement</th>
+                <th>Schedule &amp; SLA</th>
+                <th>Status</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="programs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SCREEN 2: AWARENESS QUESTION & OPTION MANAGEMENT
+           ==================================================================== -->
+      <section class="screen-panel" id="screen-questions">
+        <div class="card page-header">
+          <div>
+            <div class="page-title-row">
+              <h1 class="page-title">Question &amp; Answer Option Management</h1>
+              <span class="table-tag">awareness_question + awareness_question_option</span>
+            </div>
+            <p class="page-desc">
+              Unified authoring screen: select a program, manage question items on the left, and configure single-correct options on the right.
+            </p>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label for="question-program-select" style="font-size:12px;font-weight:700;">Target Program:</label>
+            <select id="question-program-select" style="min-width:300px;background:#eff6ff;border-color:#93c5fd;font-weight:600;"></select>
+          </div>
+        </div>
+
+        <div id="question-noquiz-warning" class="card" style="display:none;padding:10px 14px;background:#fffbeb;border-color:#fde68a;color:#92400e;font-size:12px;">
+          <strong>Warning:</strong> Selected program has <code>requires_quiz = 0</code>. Questions saved here remain stored, but learners will skip assessment until <code>requires_quiz = 1</code> is enabled on Screen 1.
+        </div>
+
+        <div class="split-grid">
+          <!-- Left: Question List -->
+          <div class="card" style="overflow:hidden;">
+            <div style="padding:11px 14px;background:var(--bg-subtle);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--text-muted);" id="q-list-heading">
+                  Program Questions (0)
+                </div>
+                <div class="mono" style="font-size:10.5px;color:#64748b;" id="q-list-sub">awareness_id = —</div>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-reset-question" style="padding:5px 10px;font-size:11.5px;">
+                + New Question
+              </button>
+            </div>
+            <div id="questions-list-container" style="max-height:560px;overflow-y:auto;"></div>
+          </div>
+
+          <!-- Right: Unified Question + Option Editor -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card" style="overflow:hidden;">
+              <div style="padding:11px 16px;background:var(--navy-900);color:#ffffff;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12.5px;font-weight:700;" id="q-editor-title">Create New Question &amp; Answer Options</span>
+                <span class="mono" style="font-size:11px;color:#93c5fd;" id="q-editor-target-id">awareness_id: —</span>
+              </div>
+
+              <form id="question-form" style="padding:16px;display:flex;flex-direction:column;gap:13px;">
+                <div id="q-form-error" style="display:none;padding:8px 10px;background:var(--red-bg);border:1px solid var(--red-bdr);border-radius:var(--radius-sm);color:var(--red-text);font-size:11.5px;font-weight:500;"></div>
+
+                <div class="form-grid-3">
+                  <div class="field-group" style="grid-column: span 2;">
+                    <label class="field-label">Question Type <span class="req">*</span></label>
+                    <div class="q-type-segmented">
+                      <button type="button" class="type-pill-btn active" data-qtype="SINGLE">SINGLE</button>
+                      <button type="button" class="type-pill-btn" data-qtype="TRUE_FALSE">TRUE_FALSE</button>
+                      <button type="button" class="type-pill-btn" data-qtype="MULTIPLE" disabled title="MULTIPLE choice is disabled in v1">
+                        🔒 MULTIPLE
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="q-points">Points</label>
+                      <input type="number" id="q-points" min="1" max="20" value="1" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="q-order">Order</label>
+                      <input type="number" id="q-order" min="1" value="1" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="q-text">Question Prompt (<code>question_text</code>) <span class="req">*</span></label>
+                  <textarea id="q-text" rows="3" placeholder="Enter the security awareness question prompt..."></textarea>
+                </div>
+
+                <!-- Dynamic Answer Options (`awareness_question_option`) -->
+                <div class="sub-box">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <div>
+                      <div style="font-size:12px;font-weight:700;color:var(--navy-900);">
+                        Answer Options (<code>awareness_question_option</code>)
+                      </div>
+                      <div style="font-size:11px;color:var(--text-muted);">
+                        Select the radio button for the <strong>single</strong> correct option (<code>is_correct = 1</code>).
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="btn-add-option" style="padding:4px 9px;font-size:11.5px;">
+                      + Add Option
+                    </button>
+                  </div>
+
+                  <div id="options-rows-container" style="display:flex;flex-direction:column;gap:7px;"></div>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+                  <span style="font-size:11px;color:var(--text-muted);">
+                    Sequential Save: 1. Persist Question → get <code>question_id</code> → 2. Persist Options
+                  </span>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-q-edit" style="display:none;">Cancel Edit</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-question">Save Question &amp; Options</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Two-Step Execution Trace Console -->
+            <div class="trace-console" id="q-trace-console" style="display:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12px;font-weight:700;color:#34d399;">
+                  ▶ Two-Step Sequential REST Persistence Trace
+                </span>
+                <button type="button" id="btn-clear-trace" style="background:none;border:none;color:#94a3b8;font-size:11px;cursor:pointer;">
+                  Clear Log
+                </button>
+              </div>
+              <div class="trace-grid" id="q-trace-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SCREEN 3: AWARENESS ASSIGNMENT MANAGEMENT (`awareness_assignment`)
+           ==================================================================== -->
+      <section class="screen-panel" id="screen-assignments">
+        <div class="card page-header">
+          <div>
+            <div class="page-title-row">
+              <h1 class="page-title">Awareness Assignment Management</h1>
+              <span class="table-tag">table: awareness_assignment</span>
+            </div>
+            <p class="page-desc">
+              Assign programs to employees from <code>it_db.users</code> (persisting <code>user_id</code> only). Manage exemptions while enforcing system-controlled completion states.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-open-assign-modal">
+            + Assign Training
+          </button>
+        </div>
+
+        <div class="card filter-bar">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="assign-search" placeholder="Search employee name, KP code, department, or user_id..." />
+          </div>
+          <div class="filter-group">
+            <select id="assign-filter-program"></select>
+            <select id="assign-filter-status">
+              <option value="ALL">All Statuses</option>
+              <option value="PENDING">PENDING</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="OVERDUE">OVERDUE</option>
+              <option value="EXEMPTED">EXEMPTED</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Assign ID</th>
+                <th>Employee (<code>user_id</code> FK)</th>
+                <th>Awareness Program</th>
+                <th>Reason</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>System Timestamps</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="assignments-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SCREEN 4: API CONTRACTS & IMPLEMENTATION GUIDE
+           ==================================================================== -->
+      <section class="screen-panel" id="screen-specs">
+        <div class="card page-header">
+          <div>
+            <div class="page-title-row">
+              <h1 class="page-title">REST API Contracts &amp; Architecture Implementation Guide</h1>
+              <span class="table-tag">Backend Integration Spec</span>
+            </div>
+            <p class="page-desc">
+              Standard request/response models, Google Cloud Storage signed-URL upload sequence, and MySQL database isolation rules.
+            </p>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-weight:700;color:var(--navy-900);font-size:12.5px;">1. Zero Direct MySQL Access</div>
+            <p style="font-size:12px;color:var(--text-muted);">
+              The browser communicates strictly via authenticated HTTPS REST endpoints. Cross-database employee lookup queries read-only <code>it_db.users</code> on the API server and persists integer <code>user_id</code> foreign keys only in <code>awareness_assignment</code>.
+            </p>
+          </div>
+
+          <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-weight:700;color:var(--navy-900);font-size:12.5px;">2. GCS Signed-URL &amp; SHA-256 Flow</div>
+            <p style="font-size:12px;color:var(--text-muted);">
+              Client computes SHA-256 via <code>crypto.subtle.digest('SHA-256', buf)</code>, obtains a V4 Signed PUT URL from <code>POST /api/v1/storage/signed-url</code>, uploads binary to GCS, and posts <code>ppt_filename</code>, <code>ppt_object_path</code>, and <code>ppt_sha256</code>.
+            </p>
+          </div>
+
+          <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-weight:700;color:var(--navy-900);font-size:12.5px;">3. Server-Enforced State Invariants</div>
+            <p style="font-size:12px;color:var(--text-muted);">
+              Backend rejects manual <code>COMPLETED</code> updates (HTTP 422), sets <code>passing_score=NULL</code> and <code>max_attempts=NULL</code> when <code>requires_quiz=0</code>, and auto-stamps <code>exempted_by</code> + <code>exempted_at</code> from the admin JWT session.
+            </p>
+          </div>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Method</th>
+                <th>Endpoint</th>
+                <th>Target Table</th>
+                <th>Validation &amp; Execution Rules</th>
+              </tr>
+            </thead>
+            <tbody class="mono" style="font-size:11.5px;">
+              <tr>
+                <td style="color:#047857;font-weight:700;">POST / PUT</td>
+                <td>/api/v1/awareness-programs</td>
+                <td>awareness_program</td>
+                <td style="font-family:'Inter',sans-serif;color:var(--text-muted);">Persists program fields + GCS path &amp; 64-char SHA-256 hash. Nullifies quiz settings if <code>requires_quiz=0</code>.</td>
+              </tr>
+              <tr>
+                <td style="color:#1d4ed8;font-weight:700;">POST</td>
+                <td>/api/v1/awareness-programs/:id/questions</td>
+                <td>awareness_question</td>
+                <td style="font-family:'Inter',sans-serif;color:var(--text-muted);">Step 1: Saves question header (<code>SINGLE</code> or <code>TRUE_FALSE</code>) and returns generated <code>question_id</code>.</td>
+              </tr>
+              <tr>
+                <td style="color:#1d4ed8;font-weight:700;">PUT</td>
+                <td>/api/v1/awareness-questions/:question_id/options</td>
+                <td>awareness_question_option</td>
+                <td style="font-family:'Inter',sans-serif;color:var(--text-muted);">Step 2: Atomically replaces options for <code>question_id</code>; enforces <code>SUM(is_correct) === 1</code>.</td>
+              </tr>
+              <tr>
+                <td style="color:#334155;font-weight:700;">GET</td>
+                <td>/api/v1/directory/users?q=...</td>
+                <td>it_db.users (Read-Only)</td>
+                <td style="font-family:'Inter',sans-serif;color:var(--text-muted);">Returns <code>user_id</code>, <code>emp_code</code>, <code>full_name</code>, <code>email</code>, <code>department</code> for assignment lookup.</td>
+              </tr>
+              <tr>
+                <td style="color:#b45309;font-weight:700;">POST / PATCH</td>
+                <td>/api/v1/awareness-assignments</td>
+                <td>awareness_assignment</td>
+                <td style="font-family:'Inter',sans-serif;color:var(--text-muted);">Initializes <code>PENDING</code>; supports <code>EXEMPTED</code> with mandatory <code>exemption_reason</code>; blocks manual <code>COMPLETED</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="overflow:hidden;">
+          <div style="padding:10px 14px;background:var(--navy-900);color:#ffffff;display:flex;justify-content:space-between;align-items:center;">
+            <span class="mono" style="font-size:11.5px;">kpost-awareness-api-models.json</span>
+            <button type="button" class="btn btn-secondary" id="btn-copy-spec" style="padding:4px 10px;font-size:11px;">
+              Copy JSON Models
+            </button>
+          </div>
+          <pre id="api-models-pre" style="background:var(--navy-950);color:#e2e8f0;padding:14px;font-size:11.5px;overflow-x:auto;line-height:1.5;">{
+  "CreateAwarenessProgramRequest": {
+    "title": "Annual Phishing & Social Engineering Defense",
+    "version_no": "2.4",
+    "description": "Mandatory annual security module.",
+    "training_type": "PHISHING",
+    "ppt_filename": "KPOST_Phishing_v2.4.pptx",
+    "ppt_object_path": "gs://kpost-sec-awareness-prod/programs/2026/9f8a21_KPOST_Phishing_v2.4.pptx",
+    "ppt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "requires_quiz": 1,
+    "passing_score": 80,
+    "max_attempts": 3,
+    "requires_acknowledgement": 1,
+    "effective_from": "2026-12-01",
+    "due_days": 14,
+    "status": "ACTIVE"
+  },
+  "SequentialQuestionSave": {
+    "step1_post_question": {
+      "awareness_id": 101,
+      "question_text": "What should you do upon receiving a suspicious password reset email?",
+      "question_type": "SINGLE",
+      "points": 2,
+      "display_order": 1
+    },
+    "step2_put_options_after_question_id": {
+      "question_id": 5001,
+      "options": [
+        { "option_text": "Click the link and check the SSL padlock", "is_correct": 0, "display_order": 1 },
+        { "option_text": "Report via KPOST Phish-Alert button immediately", "is_correct": 1, "display_order": 2 }
+      ]
+    }
+  },
+  "CreateAssignmentRequest": {
+    "awareness_id": 101,
+    "user_ids": [8801, 8802],
+    "assignment_reason": "ANNUAL"
+  },
+  "PatchAssignmentExemptionRequest": {
+    "status": "EXEMPTED",
+    "exemption_reason": "Executive hardware token provisioned directly under CISO protocol #EXE-2026-09."
+  }
+}</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       OVERLAY 1: PROGRAM CREATE / EDIT / VIEW SLIDE-OVER DRAWER
+       ======================================================================== -->
+  <div class="backdrop" id="program-drawer-backdrop">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="overlay-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:14px;font-weight:700;" id="drawer-title">Create New Awareness Program</span>
+            <span class="badge badge-DRAFT" id="drawer-status-badge">DRAFT</span>
+          </div>
+          <div class="mono" style="font-size:11px;color:#94a3b8;margin-top:2px;" id="drawer-endpoint">
+            POST /api/v1/awareness-programs
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-primary" id="btn-drawer-switch-edit" style="display:none;padding:4px 10px;font-size:11.5px;">
+            Switch to Edit
+          </button>
+          <button type="button" id="btn-close-drawer" style="background:none;border:none;color:#cbd5e1;font-size:18px;cursor:pointer;">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="overlay-tabs">
+        <button type="button" class="overlay-tab active" data-dtab="form">Program Configuration Form</button>
+        <button type="button" class="overlay-tab" data-dtab="json">REST JSON Payload Preview</button>
+      </div>
+
+      <div class="overlay-body">
+        <!-- Form View -->
+        <form id="program-form" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="form-grid-4">
+            <div class="field-group">
+              <label class="field-label" for="p-title">Program Title <span class="req">*</span></label>
+              <input type="text" id="p-title" placeholder="e.g., Annual Phishing & Social Engineering Defense" />
+              <span class="field-error" id="err-p-title"></span>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="p-version">Version No <span class="req">*</span></label>
+              <input type="text" id="p-version" class="mono" placeholder="1.0" />
+              <span class="field-error" id="err-p-version"></span>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="p-type">Training Type</label>
+              <select id="p-type">
+                <option value="PHISHING">PHISHING</option>
+                <option value="DATA_PRIVACY">DATA_PRIVACY</option>
+                <option value="PASSWORD_HYGIENE">PASSWORD_HYGIENE</option>
+                <option value="MALWARE">MALWARE</option>
+                <option value="PHYSICAL_SECURITY">PHYSICAL_SECURITY</option>
+                <option value="COMPLIANCE">COMPLIANCE</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="p-status">Status</label>
+              <select id="p-status">
+                <option value="DRAFT">DRAFT</option>
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="ARCHIVED">ARCHIVED</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="p-desc">Description</label>
+            <textarea id="p-desc" rows="2" placeholder="Describe training objectives and target employee audience..."></textarea>
+          </div>
+
+          <!-- GCS PPT/PPTX Upload -->
+          <div class="sub-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="field-label">Google Cloud Storage Deck Upload (<code>.ppt</code> / <code>.pptx</code>) <span class="req">*</span></span>
+              <span class="mono" style="font-size:10px;color:var(--text-muted);">Auto WebCrypto SHA-256</span>
+            </div>
+
+            <div class="dropzone" id="ppt-dropzone">
+              <input type="file" id="ppt-file-input" accept=".ppt,.pptx" style="display:none;" />
+              <div style="font-weight:600;color:var(--navy-900);font-size:12px;">
+                Click to select a <code style="color:var(--blue-700);">.ppt</code> or <code style="color:var(--blue-700);">.pptx</code> presentation file
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+                Computes SHA-256 digest in browser and uploads via GCS Signed URL
+              </div>
+            </div>
+
+            <div id="ppt-upload-progress" style="display:none;flex-direction:column;gap:4px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--blue-700);font-weight:600;">
+                <span id="ppt-upload-step">Computing SHA-256...</span>
+                <span id="ppt-upload-pct">0%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="ppt-progress-bar"></div></div>
+            </div>
+
+            <span class="field-error" id="err-p-ppt"></span>
+
+            <div class="meta-readout" id="ppt-meta-box" style="display:none;">
+              <div class="meta-row">
+                <span>ppt_filename:</span>
+                <span id="readout-ppt-filename" style="font-weight:600;"></span>
+              </div>
+              <div class="meta-row">
+                <span>ppt_object_path:</span>
+                <span id="readout-ppt-path" style="color:var(--blue-700);"></span>
+              </div>
+              <div class="meta-row">
+                <span>ppt_sha256:</span>
+                <span id="readout-ppt-sha" style="color:var(--green-text);"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assessment & Quiz Rules -->
+          <div class="sub-box" style="background:#ffffff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <div style="font-weight:700;font-size:12px;color:var(--navy-900);">Assessment &amp; Quiz Rules</div>
+                <div style="font-size:11px;color:var(--text-muted);">
+                  When <code>requires_quiz = 0</code>, passing score &amp; max attempts are strictly disabled and nulled.
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:12px;cursor:pointer;">
+                <input type="checkbox" id="p-requires-quiz" checked />
+                <span id="lbl-requires-quiz">requires_quiz (1)</span>
+              </label>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" id="lbl-passing-score" for="p-passing-score">Passing Score (%)</label>
+                <input type="number" id="p-passing-score" min="1" max="100" value="80" />
+                <span class="field-error" id="err-p-passing"></span>
+              </div>
+              <div class="field-group">
+                <label class="field-label" id="lbl-max-attempts" for="p-max-attempts">Max Attempts (Default 3)</label>
+                <input type="number" id="p-max-attempts" min="1" max="10" value="3" />
+                <span class="field-error" id="err-p-attempts"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acknowledgement & Schedule -->
+          <div class="form-grid-3">
+            <div class="sub-box" style="padding:9px 10px;">
+              <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:11.5px;cursor:pointer;">
+                <input type="checkbox" id="p-requires-ack" checked />
+                <span id="lbl-requires-ack">Requires Ack (1)</span>
+              </label>
+              <span style="font-size:10.5px;color:var(--text-muted);">Digital policy sign-off</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="p-effective">Effective From <span class="req">*</span></label>
+              <input type="date" id="p-effective" />
+              <span class="field-error" id="err-p-effective"></span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="p-due-days">Due Days (SLA) <span class="req">*</span></label>
+              <input type="number" id="p-due-days" min="1" max="365" value="14" />
+              <span class="field-error" id="err-p-duedays"></span>
+            </div>
+          </div>
+        </form>
+
+        <!-- JSON Preview Tab -->
+        <div id="program-json-view" style="display:none;flex-direction:column;gap:10px;">
+          <div style="padding:10px 12px;background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--radius-md);font-size:11.5px;color:var(--navy-900);">
+            <strong>API Payload Check:</strong> Verify that <code>passing_score</code> and <code>max_attempts</code> serialize as <code>null</code> whenever <code>requires_quiz === 0</code>.
+          </div>
+          <pre id="program-json-pre" style="background:var(--navy-900);color:#e2e8f0;padding:14px;border-radius:var(--radius-md);font-size:11px;overflow-x:auto;line-height:1.5;"></pre>
+        </div>
+      </div>
+
+      <div class="overlay-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-drawer">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-submit-program">Save Awareness Program</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       OVERLAY 2: CREATE ASSIGNMENT MODAL (`awareness_assignment`)
+       ======================================================================== -->
+  <div class="backdrop center" id="assign-create-backdrop">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="assign-create-title">
+      <div class="overlay-header">
+        <div>
+          <div style="font-size:14px;font-weight:700;" id="assign-create-title">Assign Security Awareness Training</div>
+          <div class="mono" style="font-size:11px;color:#94a3b8;">POST /api/v1/awareness-assignments</div>
+        </div>
+        <button type="button" id="btn-close-assign-create" style="background:none;border:none;color:#cbd5e1;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+
+      <form id="assign-create-form" class="overlay-body">
+        <div id="assign-create-error" style="display:none;padding:8px 10px;background:var(--red-bg);border:1px solid var(--red-bdr);border-radius:var(--radius-sm);color:var(--red-text);font-size:11.5px;"></div>
+
+        <div class="field-group">
+          <label class="field-label" for="ac-program">Awareness Program (<code>awareness_program</code>) <span class="req">*</span></label>
+          <select id="ac-program"></select>
+        </div>
+
+        <div class="field-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label class="field-label">Employee Lookup (<code>it_db.users</code>) <span class="req">*</span></label>
+            <span class="mono" style="font-size:11px;color:var(--text-muted);" id="ac-selected-ids">user_ids: []</span>
+          </div>
+          <input type="text" id="ac-user-search" placeholder="Filter by employee name, KP code, email, or department..." />
+          <div class="user-checklist" id="ac-user-list"></div>
+          <span style="font-size:11px;color:var(--text-muted);">
+            Persists integer <code>user_id</code> foreign key only; employee PII remains isolated in <code>it_db.users</code>.
+          </span>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field-group">
+            <label class="field-label" for="ac-reason">Assignment Reason <span class="req">*</span></label>
+            <select id="ac-reason">
+              <option value="ANNUAL">ANNUAL</option>
+              <option value="NEW_EMPLOYEE">NEW_EMPLOYEE</option>
+              <option value="ROLE_CHANGE">ROLE_CHANGE</option>
+              <option value="INCIDENT">INCIDENT</option>
+              <option value="MANUAL">MANUAL</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label muted">Initial Status</label>
+            <div class="mono" style="padding:6px 10px;background:var(--blue-50);color:var(--blue-700);border:1px solid var(--blue-100);border-radius:var(--radius-md);font-weight:700;font-size:11.5px;">
+              🔒 PENDING
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label muted">Calculated Due Date</label>
+            <div class="mono" id="ac-due-date" style="padding:6px 10px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius-md);font-size:11.5px;">
+              —
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div class="overlay-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-assign-create">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-submit-assign-create">Create Assignment(s)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       OVERLAY 3: VIEW / EDIT (EXEMPT) ASSIGNMENT MODAL
+       ======================================================================== -->
+  <div class="backdrop center" id="assign-edit-backdrop">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="assign-edit-title">
+      <div class="overlay-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:14px;font-weight:700;" id="assign-edit-title">Assignment #—</span>
+            <span class="badge" id="ae-status-badge">PENDING</span>
+          </div>
+          <div class="mono" style="font-size:11px;color:#94a3b8;" id="ae-endpoint">PATCH /api/v1/awareness-assignments/—</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-primary" id="btn-ae-switch-edit" style="display:none;padding:4px 10px;font-size:11.5px;">
+            Edit / Exempt
+          </button>
+          <button type="button" id="btn-close-assign-edit" style="background:none;border:none;color:#cbd5e1;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+      </div>
+
+      <form id="assign-edit-form" class="overlay-body">
+        <div id="ae-error" style="display:none;padding:8px 10px;background:var(--red-bg);border:1px solid var(--red-bdr);border-radius:var(--radius-sm);color:var(--red-text);font-size:11.5px;"></div>
+
+        <div class="sub-box" style="padding:10px 12px;">
+          <div class="form-grid-2">
+            <div>
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-light);">Assigned Employee</div>
+              <div style="font-weight:700;color:var(--navy-900);margin-top:2px;" id="ae-emp-name">—</div>
+              <div class="mono" style="font-size:11px;color:var(--text-muted);" id="ae-emp-meta">—</div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-light);">Program &amp; Reason</div>
+              <div style="font-weight:700;color:var(--navy-900);margin-top:2px;" id="ae-prog-title">—</div>
+              <div class="mono" style="font-size:11px;color:var(--text-muted);" id="ae-prog-meta">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System-Controlled Read-Only Telemetry & Audit Fields -->
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:11px;font-weight:700;color:var(--navy-800);">
+            🔒 System-Controlled Audit &amp; Telemetry Fields (Read-Only)
+          </div>
+          <div class="readonly-grid">
+            <div class="readonly-cell">
+              <span style="color:var(--text-muted);display:block;">first_viewed_at:</span>
+              <span class="mono" style="font-weight:600;" id="ae-ro-viewed">—</span>
+            </div>
+            <div class="readonly-cell">
+              <span style="color:var(--text-muted);display:block;">completed_at:</span>
+              <span class="mono" style="font-weight:600;" id="ae-ro-completed">—</span>
+            </div>
+            <div class="readonly-cell">
+              <span style="color:var(--text-muted);display:block;">exempted_by (system-generated):</span>
+              <span class="mono" style="font-weight:600;" id="ae-ro-exempted-by">—</span>
+            </div>
+            <div class="readonly-cell">
+              <span style="color:var(--text-muted);display:block;">exempted_at (system-generated):</span>
+              <span class="mono" style="font-weight:600;" id="ae-ro-exempted-at">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Control (COMPLETED explicitly disabled) -->
+        <div class="field-group">
+          <label class="field-label" for="ae-status-select">Assignment Status</label>
+          <select id="ae-status-select">
+            <option value="PENDING">PENDING</option>
+            <option value="IN_PROGRESS">IN_PROGRESS</option>
+            <option value="OVERDUE">OVERDUE</option>
+            <option value="EXEMPTED">EXEMPTED (Requires exemption_reason)</option>
+            <option value="COMPLETED" disabled>COMPLETED — Locked (Cannot be manually forced by admin)</option>
+          </select>
+          <span style="font-size:11px;color:var(--text-muted);">
+            Admins may grant <code>EXEMPTED</code> status with a documented reason, but cannot manually force <code>COMPLETED</code>.
+          </span>
+        </div>
+
+        <div id="ae-exemption-box" class="sub-box" style="display:none;background:var(--purple-bg);border-color:var(--purple-bdr);">
+          <label class="field-label" style="color:var(--purple-text);" for="ae-exemption-reason">
+            Exemption Justification (<code>exemption_reason</code>) <span class="req">*</span>
+          </label>
+          <textarea id="ae-exemption-reason" rows="3" placeholder="Provide policy waiver reference, executive approval ticket, or leave documentation..."></textarea>
+          <span style="font-size:11px;color:var(--purple-text);">
+            Saving sets <code>exempted_by = "sec_admin@kpost.internal"</code> and server UTC <code>exempted_at</code> automatically.
+          </span>
+        </div>
+      </form>
+
+      <div class="overlay-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-assign-edit">Close</button>
+        <button type="button" class="btn btn-primary" id="btn-save-assign-edit">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+
+  <script src="Awarnessprogram.js"></script>
+</body>
+</html>
