@@ -55,7 +55,7 @@ html[lang="ar"] body {
 .login-topbar {
   background: var(--navy-900);
   color: #ffffff;
-  height: 56px;
+  height: 58px;
   padding: 0 24px;
   display: flex;
   align-items: center;
@@ -66,19 +66,26 @@ html[lang="ar"] body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
 }
 
 .brand-logo {
-  width: 34px;
-  height: 34px;
+  height: 36px;
+  padding: 4px 8px;
   border-radius: var(--radius-md);
-  background: var(--blue-600);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.brand-logo-img {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .brand-title {
@@ -151,26 +158,21 @@ html[lang="ar"] body {
   border-bottom: 1px solid var(--navy-800);
 }
 
-.api-badge {
+.card-logo-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-  background: rgba(37, 99, 235, 0.25);
-  color: #93c5fd;
-  border: 1px solid rgba(59, 130, 246, 0.4);
-  margin-bottom: 10px;
+  justify-content: center;
+  background: #ffffff;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
 }
 
-.dot-live {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #34d399;
+.card-logo-img {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .login-title {

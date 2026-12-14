@@ -15,7 +15,7 @@
       'brand.sub': 'ISO Compliance & Information Security Governance',
       'login.heading': 'Administrator Sign In',
       'login.subheading': 'Sign in with your KPOST internal credentials to manage awareness programs, quizzes, and employee assignments.',
-      'login.userLabel': 'Username or Email',
+      'login.userLabel': 'Civil Id or Email',
       'login.userPlaceholder': 'e.g., sec_admin@kpost.internal or admin',
       'login.passLabel': 'Password',
       'login.passPlaceholder': 'Enter your password',
@@ -24,7 +24,7 @@
       'login.remember': 'Keep session active on this browser',
       'login.submitBtn': 'Sign In to Admin Console',
       'login.signingIn': 'Authenticating...',
-      'login.footerNote': '🔒 Authenticated HTTPS API Gateway • Zero Direct Database Access',
+      'login.footerNote': '🔒 KPOST Information Security & Compliance Portal',
       'err.userReq': 'Please enter your username or email address.',
       'err.passReq': 'Please enter your password.',
       'err.invalidCreds': 'Authentication failed. Please check your username and password.',
@@ -36,7 +36,7 @@
       'brand.sub': 'الامتثال لمعايير ISO وحوكمة أمن المعلومات',
       'login.heading': 'تسجيل دخول المسؤول',
       'login.subheading': 'سجّل الدخول باستخدام بيانات اعتماد KPOST الداخلية لإدارة برامج التوعية والاختبارات وتعيينات الموظفين.',
-      'login.userLabel': 'اسم المستخدم أو البريد الإلكتروني',
+      'login.userLabel': 'الرقم المدني أو البريد الإلكتروني',
       'login.userPlaceholder': 'مثال: sec_admin@kpost.internal',
       'login.passLabel': 'كلمة المرور',
       'login.passPlaceholder': 'أدخل كلمة المرور',
@@ -45,7 +45,7 @@
       'login.remember': 'إبقاء الجلسة نشطة في هذا المتصفح',
       'login.submitBtn': 'تسجيل الدخول إلى لوحة الإدارة',
       'login.signingIn': 'جارٍ التحقق...',
-      'login.footerNote': '🔒 بوابة API مصادق عليها عبر HTTPS • بدون وصول مباشر لقاعدة البيانات',
+      'login.footerNote': '🔒 بوابة أمن المعلومات والامتثال KPOST',
       'err.userReq': 'يرجى إدخال اسم المستخدم أو البريد الإلكتروني.',
       'err.passReq': 'يرجى إدخال كلمة المرور.',
       'err.invalidCreds': 'فشلت المصادقة. يرجى التحقق من اسم المستخدم وكلمة المرور.',
@@ -91,7 +91,6 @@
     }
   }
 
-  // Extract JWT / Access Token regardless of backend response casing
   function extractAuthToken(data) {
     if (!data) return '';
     if (typeof data === 'string') return data.trim();
@@ -155,7 +154,6 @@
     }
   }
 
-  // Redirect immediately if already logged in with a valid token
   function checkExistingSession() {
     try {
       const existing =
@@ -171,7 +169,6 @@
     }
   }
 
-  // UI Event Bindings
   const loginForm = document.getElementById('login-form');
   const usernameInput = document.getElementById('login-username');
   const passwordInput = document.getElementById('login-password');
@@ -217,7 +214,6 @@
     submitBtn.textContent = t('login.signingIn');
 
     try {
-      // Supports common .NET Account/login DTO field names (userName / email / password)
       const requestBody = {
         userName: username,
         email: username,
@@ -260,7 +256,6 @@
     }
   });
 
-  // Bootstrap
   let initialLang = 'en';
   try {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);

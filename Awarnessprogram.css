@@ -107,15 +107,22 @@ code, pre, .ltr-inline, .sha-pill {
 }
 
 .brand-logo {
-  width: 32px;
-  height: 32px;
+  height: 36px;
+  padding: 4px 8px;
   border-radius: var(--radius-md);
-  background: var(--blue-600);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.brand-logo-img {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .brand-title {
