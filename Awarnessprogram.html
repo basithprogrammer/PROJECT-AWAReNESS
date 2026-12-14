@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -9,12 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="Awarnessprogram.css"/>
+  <link rel="stylesheet" href="Awarnessprogram.css" />
   <script>
-  window.KPOST_API_BASE_URL = 'https://internal-api-pilot-417010098988.us-east1.run.app';
-  window.KPOST_AUTH_TOKEN = '<admin JWT>';
-  window.KPOST_EMPLOYEE_LOOKUP_PATH = 'https://internal-api-pilot-417010098988.us-east1.run.app/api/Internal/Account/GetUsers epdi than eruku';
-</script>
+    window.KPOST_API_BASE_URL = 'https://internal-api-pilot-417010098988.us-east1.run.app';
+    window.KPOST_EMPLOYEE_LOOKUP_PATH = '/api/Internal/Account/GetUsers';
+  </script>
 </head>
 <body>
   <!-- ========================================================================
@@ -56,9 +54,12 @@
       <div class="admin-profile">
         <div class="avatar">SA</div>
         <div style="line-height:1.2;">
-          <div class="ltr-inline" style="font-size:11.5px;font-weight:600;color:#f8fafc;">sec_admin@kpost.internal</div>
+          <div class="ltr-inline" id="topbar-admin-email" style="font-size:11.5px;font-weight:600;color:#f8fafc;">sec_admin@kpost.internal</div>
           <div class="mono ltr-inline" style="font-size:10px;color:#94a3b8;">SEC_AWARENESS_ADMIN</div>
         </div>
+        <button type="button" class="btn btn-secondary" id="btn-logout" style="padding:4px 9px;font-size:11px;margin-inline-start:6px;" data-i18n="topbar.logout">
+          Sign Out
+        </button>
       </div>
     </div>
   </header>
@@ -75,21 +76,21 @@
           <span class="nav-btn-left">
             <span data-i18n="nav.programs">1. Awareness Programs</span>
           </span>
-          <span class="nav-count" id="nav-count-programs">4</span>
+          <span class="nav-count" id="nav-count-programs">3</span>
         </button>
 
         <button type="button" class="nav-btn" data-tab="questions">
           <span class="nav-btn-left">
             <span data-i18n="nav.questions">2. Question &amp; Option Bank</span>
           </span>
-          <span class="nav-count" id="nav-count-questions">3</span>
+          <span class="nav-count" id="nav-count-questions">2</span>
         </button>
 
         <button type="button" class="nav-btn" data-tab="assignments">
           <span class="nav-btn-left">
             <span data-i18n="nav.assignments">3. User Assignments</span>
           </span>
-          <span class="nav-count" id="nav-count-assignments">5</span>
+          <span class="nav-count" id="nav-count-assignments">2</span>
         </button>
 
         <div class="nav-label" style="margin-top:12px;border-top:1px solid #334155;padding-top:12px;" data-i18n="nav.archSpecs">
@@ -105,7 +106,7 @@
       <div class="sidebar-note">
         <div class="sidebar-note-title" data-i18n="sidebar.securityTitle">🔒 Security Boundary</div>
         <p style="line-height:1.45;" data-i18n-html="sidebar.securityDesc">
-          Browser never connects directly to MySQL. Employee lookups query read-only <code style="color:#93c5fd;">it_db.users</code> API proxy and store integer <code style="color:#93c5fd;">user_id</code> only.
+          Browser never connects directly to MySQL. Employee lookups query read-only <code style="color:#93c5fd;">Accounts / GetUsers</code> API proxy and store integer <code style="color:#93c5fd;">employeeId</code> only.
         </p>
       </div>
     </aside>
@@ -144,10 +145,15 @@
               <option value="ALL" data-i18n="s1.allStatuses">All Statuses</option>
               <option value="ACTIVE" data-i18n="status.ACTIVE">ACTIVE</option>
               <option value="DRAFT" data-i18n="status.DRAFT">DRAFT</option>
+              <option value="CLOSED" data-i18n="status.CLOSED">CLOSED</option>
               <option value="ARCHIVED" data-i18n="status.ARCHIVED">ARCHIVED</option>
             </select>
             <select id="prog-filter-type" aria-label="Filter by training type" data-i18n-aria-label="s1.filterTypeAria">
               <option value="ALL" data-i18n="s1.allTypes">All Training Types</option>
+              <option value="ANNUAL" data-i18n="type.ANNUAL">ANNUAL</option>
+              <option value="NEW_EMPLOYEE" data-i18n="type.NEW_EMPLOYEE">NEW_EMPLOYEE</option>
+              <option value="SPECIAL" data-i18n="type.SPECIAL">SPECIAL</option>
+              <option value="REMEDIAL" data-i18n="type.REMEDIAL">REMEDIAL</option>
               <option value="PHISHING" data-i18n="type.PHISHING">PHISHING</option>
               <option value="DATA_PRIVACY" data-i18n="type.DATA_PRIVACY">DATA_PRIVACY</option>
               <option value="PASSWORD_HYGIENE" data-i18n="type.PASSWORD_HYGIENE">PASSWORD_HYGIENE</option>
@@ -224,7 +230,7 @@
             <div class="card" style="overflow:hidden;">
               <div style="padding:11px 16px;background:var(--navy-900);color:#ffffff;display:flex;justify-content:space-between;align-items:center;">
                 <span style="font-size:12.5px;font-weight:700;" id="q-editor-title">Create New Question &amp; Answer Options</span>
-                <span class="mono ltr-inline" style="font-size:11px;color:#93c5fd;" id="q-editor-target-id">awareness_id: —</span>
+                <span class="mono ltr-inline" style="font-size:11px;color:#93c5fd;" id="q-editor-target-id">submits awarenessId: —</span>
               </div>
 
               <form id="question-form" style="padding:16px;display:flex;flex-direction:column;gap:13px;">
@@ -245,7 +251,7 @@
                   <div class="form-grid-2">
                     <div class="field-group">
                       <label class="field-label" for="q-points" data-i18n="s2.points">Points</label>
-                      <input type="number" id="q-points" min="1" max="20" value="1" />
+                      <input type="number" id="q-points" min="1" max="100" value="1" />
                     </div>
                     <div class="field-group">
                       <label class="field-label" for="q-order" data-i18n="s2.order">Order</label>
@@ -280,7 +286,7 @@
 
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
                   <span style="font-size:11px;color:var(--text-muted);" data-i18n-html="s2.seqHint">
-                    Sequential Save: 1. Persist Question → get <code>question_id</code> → 2. Persist Options
+                    Atomic Endpoint: <code>POST /awareness-question/with-options</code> persists question &amp; options together.
                   </span>
                   <div style="display:flex;gap:8px;">
                     <button type="button" class="btn btn-secondary" id="btn-cancel-q-edit" style="display:none;" data-i18n="common.cancelEdit">Cancel Edit</button>
@@ -290,11 +296,11 @@
               </form>
             </div>
 
-            <!-- Two-Step Execution Trace Console -->
+            <!-- Execution Trace Console -->
             <div class="trace-console" id="q-trace-console" style="display:none;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span style="font-size:12px;font-weight:700;color:#34d399;" data-i18n="s2.traceTitle">
-                  ▶ Two-Step Sequential REST Persistence Trace
+                  ▶ REST Persistence Trace
                 </span>
                 <button type="button" id="btn-clear-trace" style="background:none;border:none;color:#94a3b8;font-size:11px;cursor:pointer;" data-i18n="s2.clearLog">
                   Clear Log
@@ -317,7 +323,7 @@
               <span class="table-tag" dir="ltr">table: awareness_assignment</span>
             </div>
             <p class="page-desc" data-i18n-html="s3.desc">
-              Assign programs to employees from <code>it_db.users</code> (persisting <code>user_id</code> only). Manage exemptions while enforcing system-controlled completion states.
+              Assign programs to employees from <code>it_db.users</code> (persisting <code>employeeId</code> / <code>user_id</code> only). Manage exemptions while enforcing system-controlled completion states.
             </p>
           </div>
           <button type="button" class="btn btn-primary" id="btn-open-assign-modal" data-i18n="s3.btnAssign">
@@ -330,7 +336,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            <input type="text" id="assign-search" placeholder="Search employee name, KP code, department, or user_id..." data-i18n-placeholder="s3.searchPlaceholder" />
+            <input type="text" id="assign-search" placeholder="Search employee name, Civil ID, department, or employeeId..." data-i18n-placeholder="s3.searchPlaceholder" />
           </div>
           <div class="filter-group">
             <select id="assign-filter-program" aria-label="Filter by program" data-i18n-aria-label="s3.filterProgramAria"></select>
@@ -372,10 +378,10 @@
           <div>
             <div class="page-title-row">
               <h1 class="page-title" data-i18n="s4.title">REST API Contracts &amp; Architecture Implementation Guide</h1>
-              <span class="table-tag" data-i18n="s4.tag">Backend Integration Spec</span>
+              <span class="table-tag" data-i18n="s4.tag">18 Documented Endpoints</span>
             </div>
             <p class="page-desc" data-i18n="s4.desc">
-              Standard request/response models, Google Cloud Storage signed-URL upload sequence, and MySQL database isolation rules.
+              Standard request/response models, multipart PPT upload flow, and MySQL database isolation rules.
             </p>
           </div>
         </div>
@@ -384,21 +390,21 @@
           <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:6px;">
             <div style="font-weight:700;color:var(--navy-900);font-size:12.5px;" data-i18n="s4.c1Title">1. Zero Direct MySQL Access</div>
             <p style="font-size:12px;color:var(--text-muted);" data-i18n-html="s4.c1Desc">
-              The browser communicates strictly via authenticated HTTPS REST endpoints. Cross-database employee lookup queries read-only <code>it_db.users</code> on the API server and persists integer <code>user_id</code> foreign keys only in <code>awareness_assignment</code>.
+              The browser communicates strictly via authenticated HTTPS REST endpoints. Cross-database employee lookup queries read-only <code>Accounts / GetUsers</code> and persists integer <code>employeeId</code> foreign keys only in <code>awareness_assignment</code>.
             </p>
           </div>
 
           <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:6px;">
-            <div style="font-weight:700;color:var(--navy-900);font-size:12.5px;" data-i18n="s4.c2Title">2. GCS Signed-URL &amp; SHA-256 Flow</div>
+            <div style="font-weight:700;color:var(--navy-900);font-size:12.5px;" data-i18n="s4.c2Title">2. Multipart PPT Upload &amp; SHA-256 Flow</div>
             <p style="font-size:12px;color:var(--text-muted);" data-i18n-html="s4.c2Desc">
-              Client computes SHA-256 via <code>crypto.subtle.digest('SHA-256', buf)</code>, obtains a V4 Signed PUT URL from <code>POST /api/v1/storage/signed-url</code>, uploads binary to GCS, and posts <code>ppt_filename</code>, <code>ppt_object_path</code>, and <code>ppt_sha256</code>.
+              Client computes SHA-256 via <code>crypto.subtle.digest('SHA-256', buf)</code> and submits program fields + file via <code>POST /awareness-programs/create-with-ppt</code> (<code>multipart/form-data</code>).
             </p>
           </div>
 
           <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:6px;">
             <div style="font-weight:700;color:var(--navy-900);font-size:12.5px;" data-i18n="s4.c3Title">3. Server-Enforced State Invariants</div>
             <p style="font-size:12px;color:var(--text-muted);" data-i18n-html="s4.c3Desc">
-              Backend rejects manual <code>COMPLETED</code> updates (HTTP 422), sets <code>passing_score=NULL</code> and <code>max_attempts=NULL</code> when <code>requires_quiz=0</code>, and auto-stamps <code>exempted_by</code> + <code>exempted_at</code> from the admin JWT session.
+              Backend rejects manual <code>COMPLETED</code> updates, sets <code>passing_score=NULL</code> and <code>max_attempts=NULL</code> when <code>requires_quiz=0</code>, and records exemptions via <code>PATCH /awareness-assignment/{id}/exempt</code>.
             </p>
           </div>
         </div>
@@ -415,34 +421,34 @@
             </thead>
             <tbody class="mono" style="font-size:11.5px;">
               <tr>
-                <td dir="ltr" style="color:#047857;font-weight:700;">POST / PUT</td>
-                <td dir="ltr">/api/v1/awareness-programs</td>
+                <td dir="ltr" style="color:#047857;font-weight:700;">POST / GET / PATCH / DELETE</td>
+                <td dir="ltr">/awareness-programs(/create-with-ppt | /{id})</td>
                 <td dir="ltr">awareness_program</td>
-                <td class="spec-rule-cell" style="font-family:inherit;color:var(--text-muted);" data-i18n-html="s4.rule1">Persists program fields + GCS path &amp; 64-char SHA-256 hash. Nullifies quiz settings if <code>requires_quiz=0</code>.</td>
+                <td class="spec-rule-cell" style="font-family:inherit;color:var(--text-muted);" data-i18n-html="s4.rule1">Creates program + uploads PPT via <code>POST /awareness-programs/create-with-ppt</code>; lists, updates via <code>PATCH</code>, or deletes via <code>DELETE</code>.</td>
               </tr>
               <tr>
-                <td dir="ltr" style="color:#1d4ed8;font-weight:700;">POST</td>
-                <td dir="ltr">/api/v1/awareness-programs/:id/questions</td>
+                <td dir="ltr" style="color:#1d4ed8;font-weight:700;">POST / GET / DELETE</td>
+                <td dir="ltr">/awareness-question/with-options(/Get-All | /{id})</td>
+                <td dir="ltr">awareness_question + option</td>
+                <td class="spec-rule-cell" style="font-family:inherit;color:var(--text-muted);" data-i18n-html="s4.rule2">Creates question + options atomically (<code>SINGLE</code> or <code>TRUE_FALSE</code>; <code>SUM(isCorrect) === 1</code>). Restrict <code>isCorrect</code> to admins.</td>
+              </tr>
+              <tr>
+                <td dir="ltr" style="color:#1d4ed8;font-weight:700;">GET / PATCH</td>
+                <td dir="ltr">/awareness-question(/{id})</td>
                 <td dir="ltr">awareness_question</td>
-                <td class="spec-rule-cell" style="font-family:inherit;color:var(--text-muted);" data-i18n-html="s4.rule2">Step 1: Saves question header (<code>SINGLE</code> or <code>TRUE_FALSE</code>) and returns generated <code>question_id</code>.</td>
-              </tr>
-              <tr>
-                <td dir="ltr" style="color:#1d4ed8;font-weight:700;">PUT</td>
-                <td dir="ltr">/api/v1/awareness-questions/:question_id/options</td>
-                <td dir="ltr">awareness_question_option</td>
-                <td class="spec-rule-cell" style="font-family:inherit;color:var(--text-muted);" data-i18n-html="s4.rule3">Step 2: Atomically replaces options for <code>question_id</code>; enforces <code>SUM(is_correct) === 1</code>.</td>
+                <td class="spec-rule-cell" style="font-family:inherit;color:var(--text-muted);" data-i18n-html="s4.rule3">Retrieves basic question headers or updates <code>questionText</code> via <code>PATCH /awareness-question/{id}</code>.</td>
               </tr>
               <tr>
                 <td dir="ltr" style="color:#334155;font-weight:700;">GET</td>
-                <td dir="ltr">/api/v1/directory/users?q=...</td>
+                <td dir="ltr">/api/Internal/Account/GetUsers</td>
                 <td dir="ltr">it_db.users (Read-Only)</td>
-                <td class="spec-rule-cell" style="font-family:inherit;color:var(--text-muted);" data-i18n-html="s4.rule4">Returns <code>user_id</code>, <code>emp_code</code>, <code>full_name</code>, <code>email</code>, <code>department</code> for assignment lookup.</td>
+                <td class="spec-rule-cell" style="font-family:inherit;color:var(--text-muted);" data-i18n-html="s4.rule4">Returns <code>employeeId</code>, <code>employeeName</code>, and <code>civilId</code> for employee lookup.</td>
               </tr>
               <tr>
-                <td dir="ltr" style="color:#b45309;font-weight:700;">POST / PATCH</td>
-                <td dir="ltr">/api/v1/awareness-assignments</td>
+                <td dir="ltr" style="color:#b45309;font-weight:700;">POST / GET / PATCH / DELETE</td>
+                <td dir="ltr">/awareness-assignment(/{id} | /{id}/exempt)</td>
                 <td dir="ltr">awareness_assignment</td>
-                <td class="spec-rule-cell" style="font-family:inherit;color:var(--text-muted);" data-i18n-html="s4.rule5">Initializes <code>PENDING</code>; supports <code>EXEMPTED</code> with mandatory <code>exemption_reason</code>; blocks manual <code>COMPLETED</code>.</td>
+                <td class="spec-rule-cell" style="font-family:inherit;color:var(--text-muted);" data-i18n-html="s4.rule5">Initializes <code>PENDING</code>; supports <code>PATCH /{id}/exempt</code> with mandatory <code>reason</code>; blocks manual <code>COMPLETED</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -456,46 +462,54 @@
             </button>
           </div>
           <pre id="api-models-pre" dir="ltr" style="background:var(--navy-950);color:#e2e8f0;padding:14px;font-size:11.5px;overflow-x:auto;line-height:1.5;">{
-  "CreateAwarenessProgramRequest": {
-    "title": "Annual Phishing & Social Engineering Defense",
-    "version_no": "2.4",
-    "description": "Mandatory annual security module.",
-    "training_type": "PHISHING",
-    "ppt_filename": "KPOST_Phishing_v2.4.pptx",
-    "ppt_object_path": "gs://kpost-sec-awareness-prod/programs/2026/9f8a21_KPOST_Phishing_v2.4.pptx",
-    "ppt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "requires_quiz": 1,
-    "passing_score": 80,
-    "max_attempts": 3,
-    "requires_acknowledgement": 1,
-    "effective_from": "2026-12-01",
-    "due_days": 14,
-    "status": "ACTIVE"
+  "CreateAwarenessProgramMultipart": {
+    "endpoint": "POST /awareness-programs/create-with-ppt",
+    "contentType": "multipart/form-data",
+    "fields": {
+      "Title": "Annual Phishing & Social Engineering Defense",
+      "Description": "Mandatory annual security module.",
+      "VersionNo": "1.0",
+      "TrainingType": "ANNUAL",
+      "RequiresQuiz": "true",
+      "PassingScore": "80",
+      "RequiresAcknowledgement": "true",
+      "EffectiveFrom": "2026-11-22T10:29:45.972Z",
+      "EffectiveTo": "2026-12-31T23:59:59.000Z",
+      "Status": "ACTIVE",
+      "File": "<binary .ppt or .pptx>"
+    }
   },
-  "SequentialQuestionSave": {
-    "step1_post_question": {
-      "awareness_id": 101,
-      "question_text": "What should you do upon receiving a suspicious password reset email?",
-      "question_type": "SINGLE",
-      "points": 2,
-      "display_order": 1
-    },
-    "step2_put_options_after_question_id": {
-      "question_id": 5001,
+  "CreateQuestionWithOptionsRequest": {
+    "endpoint": "POST /awareness-question/with-options",
+    "body": {
+      "awarenessId": 34,
+      "questionText": "What should you do with a suspicious email",
+      "questionType": "SINGLE",
+      "displayOrder": 2,
+      "points": 15,
+      "isActive": true,
       "options": [
-        { "option_text": "Click the link and check the SSL padlock", "is_correct": 0, "display_order": 1 },
-        { "option_text": "Report via KPOST Phish-Alert button immediately", "is_correct": 1, "display_order": 2 }
+        { "optionText": "Report it to IT", "displayOrder": 1, "isCorrect": true, "isActive": true },
+        { "optionText": "Open attachment to verify", "displayOrder": 2, "isCorrect": false, "isActive": true }
       ]
     }
   },
   "CreateAssignmentRequest": {
-    "awareness_id": 101,
-    "user_ids": [8801, 8802],
-    "assignment_reason": "ANNUAL"
+    "endpoint": "POST /awareness-assignment",
+    "body": {
+      "awarenessId": 36,
+      "employeeId": 125,
+      "assignmentReason": "NEW_EMPLOYEE",
+      "assignedAt": "2026-11-05T08:00:00",
+      "dueAt": "2026-11-15T08:00:00",
+      "status": "PENDING"
+    }
   },
-  "PatchAssignmentExemptionRequest": {
-    "status": "EXEMPTED",
-    "exemption_reason": "Executive hardware token provisioned directly under CISO protocol #EXE-2026-09."
+  "ExemptAssignmentRequest": {
+    "endpoint": "PATCH /awareness-assignment/{id}/exempt",
+    "body": {
+      "reason": "Executive hardware token provisioned directly under CISO protocol #EXE-2026-09."
+    }
   }
 }</pre>
         </div>
@@ -515,7 +529,7 @@
             <span class="badge badge-DRAFT" id="drawer-status-badge">DRAFT</span>
           </div>
           <div class="mono ltr-inline" style="font-size:11px;color:#94a3b8;margin-top:2px;" id="drawer-endpoint">
-            POST /api/v1/awareness-programs
+            POST /awareness-programs/create-with-ppt
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
@@ -539,12 +553,12 @@
           <div class="form-grid-4">
             <div class="field-group">
               <label class="field-label" for="p-title" data-i18n-html="drawer.titleLabel">Program Title <span class="req">*</span></label>
-              <input type="text" id="p-title" placeholder="e.g., Annual Phishing & Social Engineering Defense" data-i18n-placeholder="drawer.titlePlaceholder" />
+              <input type="text" id="p-title" maxlength="200" placeholder="e.g., Annual Phishing & Social Engineering Defense" data-i18n-placeholder="drawer.titlePlaceholder" />
               <span class="field-error" id="err-p-title"></span>
             </div>
             <div class="field-group">
               <label class="field-label" for="p-version" data-i18n-html="drawer.versionLabel">Version No <span class="req">*</span></label>
-              <input type="text" id="p-version" class="mono ltr-inline" placeholder="1.0" />
+              <input type="text" id="p-version" maxlength="20" class="mono ltr-inline" placeholder="1.0" />
               <span class="field-error" id="err-p-version"></span>
             </div>
           </div>
@@ -553,6 +567,10 @@
             <div class="field-group">
               <label class="field-label" for="p-type" data-i18n="drawer.typeLabel">Training Type</label>
               <select id="p-type">
+                <option value="ANNUAL" data-i18n="type.ANNUAL">ANNUAL</option>
+                <option value="NEW_EMPLOYEE" data-i18n="type.NEW_EMPLOYEE">NEW_EMPLOYEE</option>
+                <option value="SPECIAL" data-i18n="type.SPECIAL">SPECIAL</option>
+                <option value="REMEDIAL" data-i18n="type.REMEDIAL">REMEDIAL</option>
                 <option value="PHISHING" data-i18n="type.PHISHING">PHISHING</option>
                 <option value="DATA_PRIVACY" data-i18n="type.DATA_PRIVACY">DATA_PRIVACY</option>
                 <option value="PASSWORD_HYGIENE" data-i18n="type.PASSWORD_HYGIENE">PASSWORD_HYGIENE</option>
@@ -566,6 +584,7 @@
               <select id="p-status">
                 <option value="DRAFT" data-i18n="status.DRAFT">DRAFT</option>
                 <option value="ACTIVE" data-i18n="status.ACTIVE">ACTIVE</option>
+                <option value="CLOSED" data-i18n="status.CLOSED">CLOSED</option>
                 <option value="ARCHIVED" data-i18n="status.ARCHIVED">ARCHIVED</option>
               </select>
             </div>
@@ -589,7 +608,7 @@
                 Click to select a <code style="color:var(--blue-700);">.ppt</code> or <code style="color:var(--blue-700);">.pptx</code> presentation file
               </div>
               <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" data-i18n="drawer.dropSub">
-                Computes SHA-256 digest in browser and uploads via GCS Signed URL
+                Computes SHA-256 digest in browser and uploads with program via multipart/form-data (max 100MB)
               </div>
             </div>
 
@@ -637,7 +656,7 @@
             <div class="form-grid-2">
               <div class="field-group">
                 <label class="field-label" id="lbl-passing-score" for="p-passing-score" data-i18n="drawer.passingScore">Passing Score (%)</label>
-                <input type="number" id="p-passing-score" min="1" max="100" value="80" />
+                <input type="number" id="p-passing-score" min="0" max="100" value="80" />
                 <span class="field-error" id="err-p-passing"></span>
               </div>
               <div class="field-group">
@@ -648,8 +667,8 @@
             </div>
           </div>
 
-          <!-- Acknowledgement & Schedule -->
-          <div class="form-grid-3">
+          <!-- Acknowledgement & SLA -->
+          <div class="form-grid-2">
             <div class="sub-box" style="padding:9px 10px;">
               <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:11.5px;cursor:pointer;">
                 <input type="checkbox" id="p-requires-ack" checked />
@@ -659,15 +678,24 @@
             </div>
 
             <div class="field-group">
+              <label class="field-label" for="p-due-days" data-i18n-html="drawer.dueDaysLabel">Due Days (SLA) <span class="req">*</span></label>
+              <input type="number" id="p-due-days" min="1" max="365" value="14" />
+              <span class="field-error" id="err-p-duedays"></span>
+            </div>
+          </div>
+
+          <!-- Effective From & Effective To -->
+          <div class="form-grid-2">
+            <div class="field-group">
               <label class="field-label" for="p-effective" data-i18n-html="drawer.effectiveLabel">Effective From <span class="req">*</span></label>
               <input type="date" id="p-effective" />
               <span class="field-error" id="err-p-effective"></span>
             </div>
 
             <div class="field-group">
-              <label class="field-label" for="p-due-days" data-i18n-html="drawer.dueDaysLabel">Due Days (SLA) <span class="req">*</span></label>
-              <input type="number" id="p-due-days" min="1" max="365" value="14" />
-              <span class="field-error" id="err-p-duedays"></span>
+              <label class="field-label" for="p-effective-to" data-i18n-html="drawer.effectiveToLabel">Effective To <span class="req">*</span></label>
+              <input type="date" id="p-effective-to" />
+              <span class="field-error" id="err-p-effective-to"></span>
             </div>
           </div>
         </form>
@@ -696,7 +724,7 @@
       <div class="overlay-header">
         <div>
           <div style="font-size:14px;font-weight:700;" id="assign-create-title" data-i18n="ac.title">Assign Security Awareness Training</div>
-          <div class="mono ltr-inline" style="font-size:11px;color:#94a3b8;">POST /api/v1/awareness-assignments</div>
+          <div class="mono ltr-inline" style="font-size:11px;color:#94a3b8;">POST /awareness-assignment</div>
         </div>
         <button type="button" id="btn-close-assign-create" style="background:none;border:none;color:#cbd5e1;font-size:18px;cursor:pointer;" aria-label="Close" data-i18n-aria-label="common.close">✕</button>
       </div>
@@ -711,13 +739,13 @@
 
         <div class="field-group">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <label class="field-label" data-i18n-html="ac.empLookupLabel">Employee Lookup (<code>it_db.users</code>) <span class="req">*</span></label>
-            <span class="mono ltr-inline" style="font-size:11px;color:var(--text-muted);" id="ac-selected-ids">user_ids: []</span>
+            <label class="field-label" data-i18n-html="ac.empLookupLabel">Employee Lookup (<code>Accounts / GetUsers</code>) <span class="req">*</span></label>
+            <span class="mono ltr-inline" style="font-size:11px;color:var(--text-muted);" id="ac-selected-ids">employeeIds: []</span>
           </div>
-          <input type="text" id="ac-user-search" placeholder="Filter by employee name, KP code, email, or department..." data-i18n-placeholder="ac.empSearchPlaceholder" />
+          <input type="text" id="ac-user-search" placeholder="Filter by employee name, Civil ID, department, or employeeId..." data-i18n-placeholder="ac.empSearchPlaceholder" />
           <div class="user-checklist" id="ac-user-list"></div>
           <span style="font-size:11px;color:var(--text-muted);" data-i18n-html="ac.piiNote">
-            Persists integer <code>user_id</code> foreign key only; employee PII remains isolated in <code>it_db.users</code>.
+            Persists integer <code>employeeId</code> (<code>user_id</code>) foreign key only; employee PII remains isolated in <code>it_db.users</code>.
           </span>
         </div>
 
@@ -741,10 +769,8 @@
           </div>
 
           <div class="field-group">
-            <label class="field-label muted" data-i18n="ac.dueDate">Calculated Due Date</label>
-            <div class="mono ltr-inline" id="ac-due-date" style="padding:6px 10px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius-md);font-size:11.5px;">
-              —
-            </div>
+            <label class="field-label" for="ac-due-date-input" data-i18n="ac.dueDate">Due Date</label>
+            <input type="date" id="ac-due-date-input" />
           </div>
         </div>
       </form>
@@ -767,7 +793,7 @@
             <span style="font-size:14px;font-weight:700;" id="assign-edit-title">Assignment #—</span>
             <span class="badge" id="ae-status-badge">PENDING</span>
           </div>
-          <div class="mono ltr-inline" style="font-size:11px;color:#94a3b8;" id="ae-endpoint">PATCH /api/v1/awareness-assignments/—</div>
+          <div class="mono ltr-inline" style="font-size:11px;color:#94a3b8;" id="ae-endpoint">PATCH /awareness-assignment/—</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <button type="button" class="btn btn-primary" id="btn-ae-switch-edit" style="display:none;padding:4px 10px;font-size:11.5px;" data-i18n="ae.switchEdit">
@@ -820,6 +846,18 @@
           </div>
         </div>
 
+        <!-- Editable Assignment Reason -->
+        <div class="field-group">
+          <label class="field-label" for="ae-reason-select" data-i18n="ac.reasonLabel">Assignment Reason</label>
+          <select id="ae-reason-select">
+            <option value="ANNUAL" data-i18n="reason.ANNUAL">ANNUAL</option>
+            <option value="NEW_EMPLOYEE" data-i18n="reason.NEW_EMPLOYEE">NEW_EMPLOYEE</option>
+            <option value="ROLE_CHANGE" data-i18n="reason.ROLE_CHANGE">ROLE_CHANGE</option>
+            <option value="INCIDENT" data-i18n="reason.INCIDENT">INCIDENT</option>
+            <option value="MANUAL" data-i18n="reason.MANUAL">MANUAL</option>
+          </select>
+        </div>
+
         <!-- Status Control (COMPLETED explicitly disabled) -->
         <div class="field-group">
           <label class="field-label" for="ae-status-select" data-i18n="ae.statusLabel">Assignment Status</label>
@@ -839,9 +877,9 @@
           <label class="field-label" style="color:var(--purple-text);" for="ae-exemption-reason" data-i18n-html="ae.exemptionLabel">
             Exemption Justification (<code>exemption_reason</code>) <span class="req">*</span>
           </label>
-          <textarea id="ae-exemption-reason" rows="3" placeholder="Provide policy waiver reference, executive approval ticket, or leave documentation..." data-i18n-placeholder="ae.exemptionPlaceholder"></textarea>
+          <textarea id="ae-exemption-reason" maxlength="500" rows="3" placeholder="Provide policy waiver reference, executive approval ticket, or leave documentation..." data-i18n-placeholder="ae.exemptionPlaceholder"></textarea>
           <span style="font-size:11px;color:var(--purple-text);" data-i18n-html="ae.exemptionNote">
-            Saving sets <code>exempted_by = "sec_admin@kpost.internal"</code> and server UTC <code>exempted_at</code> automatically.
+            Saving calls <code>PATCH /awareness-assignment/{id}/exempt</code> and stamps server <code>exempted_by</code> and UTC <code>exempted_at</code>.
           </span>
         </div>
       </form>
@@ -855,7 +893,6 @@
 
   <!-- Toast Container -->
   <div class="toast-stack" id="toast-stack"></div>
- 
 
   <script src="Awarnessprogram.js"></script>
 </body>
