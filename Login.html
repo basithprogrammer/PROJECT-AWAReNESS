@@ -1,115 +1,87 @@
+//modified
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KPOST Security Awareness Admin — Sign In</title>
-  <link rel="icon" type="image/jpeg" href="kpost.jpg.jpeg" />
-
+  <title>KPOST Security Awareness — Admin Sign In</title>
+  <link rel="icon" type="image/jpeg" href="kpost-logo.jpeg" />
+ <link rel="stylesheet" href="Login.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="Login.css" />
   <script>
     window.KPOST_API_BASE_URL = 'https://internal-api-pilot-417010098988.us-east1.run.app';
-    window.KPOST_LOGIN_PATH = '/api/Internal/Account/login';
-    window.KPOST_ADMIN_HOME = 'Awarnessprogram.html';
   </script>
 </head>
 <body>
-  <!-- Top Bar -->
-  <header class="login-topbar">
-    <div class="brand">
-      <div class="brand-logo">
-        <img src="kpost.jpg.jpeg" alt="KPOST Logo" class="brand-logo-img" />
-      </div>
-      <div>
-        <div class="brand-title" data-i18n="brand.title">KPOST Security Awareness Portal</div>
-        <div class="brand-sub" data-i18n="brand.sub">ISO Compliance &amp; Information Security Governance</div>
-      </div>
-    </div>
-
-    <div class="lang-switcher" role="group" aria-label="Language switcher">
-      <button type="button" class="lang-btn active" id="btn-lang-en" data-lang="en" aria-pressed="true" lang="en">English</button>
-      <button type="button" class="lang-btn" id="btn-lang-ar" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
-    </div>
-  </header>
-
-  <!-- Main Center Card -->
-  <main class="login-main">
-    <div class="login-card">
-      <div class="login-card-header">
-        <div class="card-logo-wrap">
-          <img src="kpost.jpg.jpeg" alt="KPOST" class="card-logo-img" />
+  <main class="login-card">
+    <header class="login-header">
+      <div class="brand-group">
+        <div class="brand-logo">
+          <img src="/kpost.jpg.jpeg" alt="KPOST Logo" />
         </div>
-        <h1 class="login-title" data-i18n="login.heading">Administrator Sign In</h1>
-        <p class="login-subtitle" data-i18n="login.subheading">
-          Sign in with your KPOST internal credentials to manage awareness programs, quizzes, and employee assignments.
-        </p>
+        <div>
+          <div class="brand-title" data-i18n="login.brandTitle">KPOST Security Portal</div>
+          <div class="brand-sub" data-i18n="login.brandSub">Awareness Administration Console</div>
+        </div>
       </div>
 
-      <form id="login-form" class="login-form" novalidate>
-        <div id="login-alert" class="login-alert" role="alert" style="display:none;"></div>
+      <div class="lang-switcher" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ar">عربي</button>
+      </div>
+    </header>
 
-        <div class="field-group">
-          <label class="field-label" for="login-username" data-i18n="login.userLabel">
-            civil Id or Email <span class="req">*</span>
-          </label>
+    <form id="login-form" class="login-body" novalidate>
+      <div id="login-alert" class="alert-box" role="alert"></div>
+
+      <div class="field-group">
+        <label class="field-label" for="login-civilid" data-i18n="login.civilIdLabel">Civil ID</label>
+        <input
+          type="text"
+          id="login-civilid"
+          name="civilId"
+          autocomplete="username"
+          placeholder="Enter your Civil ID"
+          data-i18n-placeholder="login.civilIdPlaceholder"
+          required
+        />
+        <span class="field-error" id="err-civilid"></span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="login-password" data-i18n="login.passLabel">Password</label>
+        <div class="input-wrap">
           <input
-            type="text"
-            id="login-username"
-            name="username"
-            autocomplete="username"
-            placeholder="e.g., sec_admin@kpost.internal or admin"
-            data-i18n-placeholder="login.userPlaceholder"
+            type="password"
+            id="login-password"
+            name="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
             required
           />
-          <span class="field-error" id="err-username"></span>
+          <button type="button" class="toggle-pass-btn" id="btn-toggle-pass" data-i18n="login.showPass">Show</button>
         </div>
-
-        <div class="field-group">
-          <label class="field-label" for="login-password" data-i18n="login.passLabel">
-          Password<span class="req">*</span>
-          </label>
-          <div class="password-wrap">
-            <input
-              type="password"
-              id="login-password"
-              name="password"
-              autocomplete="current-password"
-              placeholder="Enter your password"
-              data-i18n-placeholder="login.passPlaceholder"
-              required
-            />
-            <button
-              type="button"
-              class="toggle-pass-btn"
-              id="btn-toggle-pass"
-              aria-label="Toggle password visibility"
-              data-i18n="login.showPass"
-            >
-              Show
-            </button>
-          </div>
-          <span class="field-error" id="err-password"></span>
-        </div>
-
-        <div class="login-options">
-          <label class="remember-label">
-            <input type="checkbox" id="login-remember" checked />
-            <span data-i18n="login.remember">Keep session active on this browser</span>
-          </label>
-        </div>
-
-        <button type="submit" class="btn-submit" id="btn-login-submit" data-i18n="login.submitBtn">
-          Sign In to Admin Console
-        </button>
-      </form>
-
-      <div class="login-card-footer">
-        <span data-i18n="login.footerNote">🔒 KPOST Information Security &amp; Compliance Portal</span>
+        <span class="field-error" id="err-password"></span>
       </div>
-    </div>
+
+      <div class="remember-row">
+        <label class="remember-label">
+          <input type="checkbox" id="login-remember" checked />
+          <span data-i18n="login.rememberMe">Keep me signed in</span>
+        </label>
+    
+      </div>
+
+      <button type="submit" class="btn-submit" id="btn-login-submit" data-i18n="login.submitBtn">
+        Sign In to Admin Console
+      </button>
+    </form>
+
+    <footer class="login-footer" data-i18n="login.footerNote">
+      Authorized Information Security Personnel Only • KPOST Internal
+    </footer>
   </main>
 
   <script src="Login.js"></script>

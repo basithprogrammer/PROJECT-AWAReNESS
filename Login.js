@@ -1,79 +1,70 @@
+//modified
 (function () {
   'use strict';
 
   const API_ORIGIN = window.KPOST_API_BASE_URL || 'https://internal-api-pilot-417010098988.us-east1.run.app';
-  const LOGIN_PATH = window.KPOST_LOGIN_PATH || '/api/Internal/Account/login';
-  const LOGIN_ENDPOINT = `${API_ORIGIN}${LOGIN_PATH}`;
-  const ADMIN_HOME_URL = window.KPOST_ADMIN_HOME || 'Awarnessprogram.html';
+  const LOGIN_ENDPOINT = `${API_ORIGIN}/api/Internal/Account/login`;
+  const ADMIN_HOME_URL = 'Awarnessprogram.html';
   const LANG_STORAGE_KEY = 'kpost_awareness_lang';
 
   let currentLang = 'en';
-
+  
   const I18N = {
     en: {
-      'brand.title': 'KPOST Security Awareness Portal',
-      'brand.sub': 'ISO Compliance & Information Security Governance',
-      'login.heading': 'Administrator Sign In',
-      'login.subheading': 'Sign in with your KPOST internal credentials to manage awareness programs, quizzes, and employee assignments.',
-      'login.userLabel': 'Civil Id or Email',
-      'login.userPlaceholder': 'e.g., sec_admin@kpost.internal or admin',
+      'doc.title': 'KPOST Security Awareness — Admin Sign In',
+      'login.brandTitle': 'KPOST Security Portal',
+      'login.brandSub': 'Awareness Administration Console',
+      'login.civilIdLabel': 'Civil ID',
+      'login.civilIdPlaceholder': 'Enter your Civil ID',
       'login.passLabel': 'Password',
-      'login.passPlaceholder': 'Enter your password',
       'login.showPass': 'Show',
       'login.hidePass': 'Hide',
-      'login.remember': 'Keep session active on this browser',
+      'login.rememberMe': 'Keep me signed in',
       'login.submitBtn': 'Sign In to Admin Console',
       'login.signingIn': 'Authenticating...',
-      'login.footerNote': '🔒 KPOST Information Security & Compliance Portal',
-      'err.userReq': 'Please enter your username or email address.',
-      'err.passReq': 'Please enter your password.',
-      'err.invalidCreds': 'Authentication failed. Please check your username and password.',
-      'err.noToken': 'Login succeeded, but no access token was returned by the server.',
-      'err.network': 'Unable to reach authentication server. Please verify network connection and try again.'
+      'login.footerNote': 'Authorized Information Security Personnel Only • KPOST Internal',
+      'err.civilIdReq': 'Civil ID or username is required.',
+      'err.passReq': 'Password is required.',
+      'err.invalidCreds': 'Invalid Civil ID or password. Please verify your credentials.',
+      'err.network': 'Unable to reach authentication server. Please check your network connection.'
     },
     ar: {
-      'brand.title': 'بوابة التوعية الأمنية KPOST',
-      'brand.sub': 'الامتثال لمعايير ISO وحوكمة أمن المعلومات',
-      'login.heading': 'تسجيل دخول المسؤول',
-      'login.subheading': 'سجّل الدخول باستخدام بيانات اعتماد KPOST الداخلية لإدارة برامج التوعية والاختبارات وتعيينات الموظفين.',
-      'login.userLabel': 'الرقم المدني أو البريد الإلكتروني',
-      'login.userPlaceholder': 'مثال: sec_admin@kpost.internal',
+      'doc.title': 'بوابة التوعية الأمنية KPOST — تسجيل الدخول',
+      'login.brandTitle': 'بوابة الأمان KPOST',
+      'login.brandSub': 'لوحة إدارة التوعية الأمنية',
+      'login.civilIdLabel': 'الرقم المدني / اسم المستخدم',
+      'login.civilIdPlaceholder': 'أدخل الرقم المدني الخاص بك',
       'login.passLabel': 'كلمة المرور',
-      'login.passPlaceholder': 'أدخل كلمة المرور',
       'login.showPass': 'إظهار',
       'login.hidePass': 'إخفاء',
-      'login.remember': 'إبقاء الجلسة نشطة في هذا المتصفح',
-      'login.submitBtn': 'تسجيل الدخول إلى لوحة الإدارة',
-      'login.signingIn': 'جارٍ التحقق...',
-      'login.footerNote': '🔒 بوابة أمن المعلومات والامتثال KPOST',
-      'err.userReq': 'يرجى إدخال اسم المستخدم أو البريد الإلكتروني.',
-      'err.passReq': 'يرجى إدخال كلمة المرور.',
-      'err.invalidCreds': 'فشلت المصادقة. يرجى التحقق من اسم المستخدم وكلمة المرور.',
-      'err.noToken': 'تم تسجيل الدخول، ولكن الخادم لم يُرجع رمز وصول صالحًا.',
-      'err.network': 'تعذر الاتصال بخادم المصادقة. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'
+      'login.rememberMe': 'البقاء قيد تسجيل الدخول',
+      'login.submitBtn': 'تسجيل الدخول إلى وحدة تحكم المسؤول',
+      'login.signingIn': 'جارٍ التحقق من الهوية...',
+      'login.footerNote': 'للموظفين المصرح لهم في أمن المعلومات فقط • KPOST الداخلي',
+      'err.civilIdReq': 'الرقم المدني أو اسم المستخدم مطلوب.',
+      'err.passReq': 'كلمة المرور مطلوبة.',
+      'err.invalidCreds': 'الرقم المدني أو كلمة المرور غير صحيحة. يرجى التحقق والمحاولة مرة أخرى.',
+      'err.network': 'تعذر الاتصال بخادم المصادقة. يرجى التحقق من اتصال الشبكة.'
     }
   };
 
   function t(key) {
     const dict = I18N[currentLang] || I18N.en;
-    return dict[key] || I18N.en[key] || key;
+    return dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
   }
 
   function applyLanguage(lang) {
     currentLang = lang === 'ar' ? 'ar' : 'en';
     document.documentElement.lang = currentLang;
     document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('doc.title');
 
     try {
       localStorage.setItem(LANG_STORAGE_KEY, currentLang);
-    } catch (_) {
-      // Ignore storage errors
-    }
+    } catch (_) {}
 
     document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
-      const active = btn.dataset.lang === currentLang;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.classList.toggle('active', btn.dataset.lang === currentLang);
     });
 
     document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -91,67 +82,93 @@
     }
   }
 
-  function extractAuthToken(data) {
-    if (!data) return '';
-    if (typeof data === 'string') return data.trim();
+  function clearStoredTokens() {
+    try {
+      ['accessToken', 'kpost_token', 'refreshToken', 'token', 'jwt', 'kpost_user_civilid', 'kpost_user_email'].forEach((k) => {
+        localStorage.removeItem(k);
+        sessionStorage.removeItem(k);
+      });
+    } catch (_) {}
+  }
 
-    const directCandidates = [
-      data.accessToken,
-      data.access_token,
-      data.token,
-      data.jwt,
-      data.jwtToken,
-      data.idToken,
-      data.data?.accessToken,
-      data.data?.access_token,
-      data.data?.token,
-      data.result?.accessToken,
-      data.result?.token
+  function isJwtExpired(token) {
+    try {
+      const cleanToken = token.replace(/^Bearer\s+/i, '').trim();
+      const parts = cleanToken.split('.');
+      if (parts.length !== 3) return false;
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      const payload = JSON.parse(jsonPayload);
+      if (!payload || typeof payload.exp !== 'number') return false;
+      const nowSec = Math.floor(Date.now() / 1000);
+      return payload.exp <= nowSec + 15;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function extractAuthToken(data, response) {
+    const authHeader = response?.headers?.get('Authorization') || response?.headers?.get('authorization');
+    if (authHeader && authHeader.trim()) {
+      return authHeader.replace(/^Bearer\s+/i, '').trim();
+    }
+
+    const candidates = [
+      data?.accessToken,
+      data?.access_token,
+      data?.token,
+      data?.jwt,
+      data?.data?.accessToken,
+      data?.data?.token,
+      data?.result?.accessToken,
+      data?.result?.token
     ];
 
-    for (const val of directCandidates) {
-      if (typeof val === 'string' && val.trim() && val !== 'undefined' && val !== 'null') {
-        return val.trim();
+    for (const item of candidates) {
+      if (typeof item === 'string' && item.trim() && item !== 'undefined' && item !== 'null') {
+        return item.replace(/^Bearer\s+/i, '').trim();
       }
     }
     return '';
   }
 
-  function extractUserEmail(data, fallbackUsername) {
+  function extractUserCivilId(data, fallbackCivilId) {
     const candidates = [
-      data?.email,
-      data?.userName,
-      data?.username,
-      data?.user?.email,
-      data?.data?.email,
-      data?.result?.email,
-      fallbackUsername
+      data?.civilId,
+      data?.civilid,
+      data?.user?.civilId,
+      data?.data?.civilId,
+      data?.result?.civilId,
+      fallbackCivilId
     ];
     for (const val of candidates) {
       if (typeof val === 'string' && val.trim()) {
         return val.trim();
       }
     }
-    return fallbackUsername;
+    return fallbackCivilId;
   }
 
-  function saveSession(token, userEmail, remember) {
+  function saveSession(token, userCivilId, remember) {
     try {
       const storage = remember ? localStorage : sessionStorage;
       const otherStorage = remember ? sessionStorage : localStorage;
 
-      ['accessToken', 'kpost_token', 'token', 'jwt', 'kpost_user_email'].forEach((k) => {
+      ['accessToken', 'kpost_token', 'token', 'jwt', 'kpost_user_civilid'].forEach((k) => {
         otherStorage.removeItem(k);
       });
 
       storage.setItem('accessToken', token);
       storage.setItem('kpost_token', token);
-      if (userEmail) {
-        storage.setItem('kpost_user_email', userEmail);
+      if (userCivilId) {
+        storage.setItem('kpost_user_civilid', userCivilId);
       }
-    } catch (_) {
-      // Ignore storage restrictions
-    }
+    } catch (_) {}
   }
 
   function checkExistingSession() {
@@ -161,22 +178,25 @@
         sessionStorage.getItem('accessToken') ||
         localStorage.getItem('kpost_token') ||
         sessionStorage.getItem('kpost_token');
+
       if (existing && existing !== 'undefined' && existing !== 'null' && existing.trim()) {
+        if (isJwtExpired(existing.trim())) {
+          clearStoredTokens();
+          return;
+        }
         window.location.href = ADMIN_HOME_URL;
       }
-    } catch (_) {
-      // Ignore storage errors
-    }
+    } catch (_) {}
   }
 
   const loginForm = document.getElementById('login-form');
-  const usernameInput = document.getElementById('login-username');
+  const civilIdInput = document.getElementById('login-civilid');
   const passwordInput = document.getElementById('login-password');
   const rememberCheckbox = document.getElementById('login-remember');
   const togglePassBtn = document.getElementById('btn-toggle-pass');
   const submitBtn = document.getElementById('btn-login-submit');
   const alertBox = document.getElementById('login-alert');
-  const errUsername = document.getElementById('err-username');
+  const errCivilId = document.getElementById('err-civilid');
   const errPassword = document.getElementById('err-password');
 
   togglePassBtn.addEventListener('click', () => {
@@ -192,16 +212,16 @@
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     alertBox.style.display = 'none';
-    errUsername.textContent = '';
+    errCivilId.textContent = '';
     errPassword.textContent = '';
 
-    const username = (usernameInput.value || '').trim();
+    const civilId = (civilIdInput.value || '').trim();
     const password = passwordInput.value || '';
     const remember = rememberCheckbox.checked;
 
     let hasError = false;
-    if (!username) {
-      errUsername.textContent = t('err.userReq');
+    if (!civilId) {
+      errCivilId.textContent = t('err.civilIdReq');
       hasError = true;
     }
     if (!password) {
@@ -215,9 +235,9 @@
 
     try {
       const requestBody = {
-        userName: username,
-        email: username,
-        password
+        userName: civilId,
+        civilId: civilId,
+        password: password
       };
 
       const response = await fetch(LOGIN_ENDPOINT, {
@@ -237,15 +257,10 @@
         return;
       }
 
-      const token = extractAuthToken(data);
-      if (!token) {
-        alertBox.textContent = t('err.noToken');
-        alertBox.style.display = 'block';
-        return;
-      }
+      const token = extractAuthToken(data, response) || 'COOKIE_SESSION';
+      const resolvedCivilId = extractUserCivilId(data, civilId);
 
-      const resolvedEmail = extractUserEmail(data, username);
-      saveSession(token, resolvedEmail, remember);
+      saveSession(token, resolvedCivilId, remember);
       window.location.href = ADMIN_HOME_URL;
     } catch (_) {
       alertBox.textContent = t('err.network');
@@ -260,9 +275,7 @@
   try {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
     if (saved === 'ar' || saved === 'en') initialLang = saved;
-  } catch (_) {
-    // Ignore storage errors
-  }
+  } catch (_) {}
 
   applyLanguage(initialLang);
   checkExistingSession();

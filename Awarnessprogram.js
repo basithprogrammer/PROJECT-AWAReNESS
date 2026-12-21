@@ -1,3 +1,4 @@
+//modified
 (function () {
   'use strict';
 
@@ -54,9 +55,7 @@
           candidates.push(ssVal);
         }
       });
-    } catch (_) {
-      // Ignore storage access restrictions
-    }
+    } catch (_) {}
 
     for (const raw of candidates) {
       if (isValidToken(raw)) {
@@ -68,13 +67,11 @@
 
   function clearSessionAndRedirect() {
     try {
-      ['accessToken', 'kpost_token', 'refreshToken', 'token', 'jwt', 'kpost_user_email'].forEach((k) => {
+      ['accessToken', 'kpost_token', 'refreshToken', 'token', 'jwt', 'kpost_user_civilid', 'kpost_user_email'].forEach((k) => {
         localStorage.removeItem(k);
         sessionStorage.removeItem(k);
       });
-    } catch (_) {
-      // Ignore storage errors
-    }
+    } catch (_) {}
     window.location.href = LOGIN_PAGE_URL;
   }
 
@@ -82,7 +79,7 @@
     const headers = {};
     if (isJson) headers['Content-Type'] = 'application/json';
     const token = resolveToken();
-    if (token) {
+    if (token && token !== 'COOKIE_SESSION') {
       headers['Authorization'] = token.toLowerCase().startsWith('bearer ') ? token : `Bearer ${token}`;
     }
     return headers;
@@ -132,9 +129,7 @@
       'lang.switcherLabel': 'Language switcher',
       'topbar.toggleNav': 'Toggle navigation',
       'topbar.brandTitle': 'KPOST Security Awareness Admin',
-      'topbar.apiMode': 'REST API MODE',
-      'topbar.brandSub': 'Information Security Governance & Compliance Console',
-      'topbar.dbGuard': 'Zero Direct MySQL • API Gateway Only',
+      'topbar.brandSub': 'Information Security Governance & Compliance Console',     
       'topbar.logout': 'Sign Out',
       'nav.adminScreens': 'Administration Screens',
       'nav.programs': '1. Awareness Programs',
@@ -194,7 +189,7 @@
       's1.colQuiz': 'Quiz & Acknowledgement',
       's1.colSchedule': 'Schedule & SLA',
       's1.colStatus': 'Status',
-      's1.empty': 'No awareness programs match the current filter criteria.',
+      's1.empty': 'No awareness programs found.',
       's1.quizBadge': 'Quiz: ≥{score}% ({attempts}x)',
       's1.qsLink': '[{count} Qs]',
       's1.noQuiz': 'No Quiz (Deck Only)',
@@ -223,21 +218,23 @@
       's2.qPromptPlaceholder': 'Enter the security awareness question prompt...',
       's2.optionsHeading': 'Answer Options (<code>awareness_question_option</code>)',
       's2.optionsSub': 'Select the radio button for the <strong>single</strong> correct option (<code>is_correct = 1</code>).',
+      's2.optionsEditLocked': 'Options are read-only during <code>PATCH /awareness-question/{id}</code>. To modify options, delete and recreate the question.',
       's2.btnAddOpt': '+ Add Option',
       's2.seqHint': 'Atomic Endpoint: <code>POST /awareness-question/with-options</code> persists question &amp; options together.',
+      's2.seqHintEdit': 'Patch Endpoint: <code>PATCH /awareness-question/{id}</code> updates question text and metadata only.',
       's2.traceTitle': '▶ REST Persistence Trace',
       's2.clearLog': 'Clear Log',
       's2.listHeading': 'Program Questions ({count})',
       's2.listSub': 'awareness_id = {id}',
       's2.editorTargetId': 'submits awarenessId: {id}',
       's2.editorCreateTitle': 'Create New Question & Answer Options',
-      's2.editorEditTitle': 'Editing Question #{id} & Options',
+      's2.editorEditTitle': 'Editing Question #{id}',
       's2.btnSaveNew': 'Save Question & Options',
-      's2.btnSaveEdit': 'Update Question & Options',
+      's2.btnSaveEdit': 'Update Question',
       's2.emptyList': 'No questions authored for this program yet.',
       's2.ptsUnit': '{pts} pt(s)',
       's2.optionsCount': '{count} options',
-      's2.editBtnTitle': 'Edit Question & Options',
+      's2.editBtnTitle': 'Edit Question',
       's2.delBtnTitle': 'Delete Question',
       's2.optRadioTitle': 'Mark as single correct answer',
       's2.optPlaceholder': 'Answer option {num} text...',
@@ -252,7 +249,7 @@
       's2.traceStep2Sub': '↳ Saved {count} options bound to questionId={id}',
       's2.toastSavedTitle': 'Question & Options Saved',
       's2.toastSavedMsg': 'Created questionId={id} with {count} options.',
-      's2.toastUpdatedTitle': 'Question & Options Updated',
+      's2.toastUpdatedTitle': 'Question Updated',
       's2.toastUpdatedMsg': 'Updated questionId={id}.',
       's2.toastDeletedTitle': 'Question Deleted',
       's2.toastDeletedMsg': 'Removed questionId={id} and its options.',
@@ -270,7 +267,7 @@
       's3.colStatus': 'Status',
       's3.colTimestamps': 'System Timestamps',
       's3.allPrograms': 'All Programs',
-      's3.empty': 'No assignments match your filter criteria.',
+      's3.empty': 'No assignments found.',
       's3.viewedLabel': 'Viewed:',
       's3.doneLabel': 'Done:',
       's3.viewTitle': 'View Assignment Audit',
@@ -390,9 +387,9 @@
       'lang.switcherLabel': 'مبدّل اللغة',
       'topbar.toggleNav': 'تبديل قائمة التنقل',
       'topbar.brandTitle': 'إدارة التوعية الأمنية KPOST',
-      'topbar.apiMode': 'وضع REST API',
+     
       'topbar.brandSub': 'وحدة تحكم حوكمة أمن المعلومات والامتثال',
-      'topbar.dbGuard': 'بدون اتصال مباشر بـ MySQL • بوابة API فقط',
+     
       'topbar.logout': 'تسجيل الخروج',
       'nav.adminScreens': 'شاشات الإدارة',
       'nav.programs': '1. برامج التوعية',
@@ -481,21 +478,23 @@
       's2.qPromptPlaceholder': 'أدخل نص سؤال التوعية الأمنية...',
       's2.optionsHeading': 'خيارات الإجابة (<code>awareness_question_option</code>)',
       's2.optionsSub': 'حدد زر الاختيار للإجابة الصحيحة <strong>الوحيدة</strong> (<code>is_correct = 1</code>).',
+      's2.optionsEditLocked': 'الخيارات للقراءة فقط أثناء <code>PATCH /awareness-question/{id}</code>. لتعديل الخيارات، احذف السؤال وأعد إنشاءه.',
       's2.btnAddOpt': '+ إضافة خيار',
       's2.seqHint': 'نقطة نهاية موحدة: <code>POST /awareness-question/with-options</code> تحفظ السؤال والخيارات معًا.',
+      's2.seqHintEdit': 'نقطة نهاية التعديل: <code>PATCH /awareness-question/{id}</code> تحدث نص السؤال وبياناته فقط.',
       's2.traceTitle': '▶ تتبع الحفظ عبر REST',
       's2.clearLog': 'مسح السجل',
       's2.listHeading': 'أسئلة البرنامج ({count})',
       's2.listSub': 'awareness_id = {id}',
       's2.editorTargetId': 'يرسل awarenessId: {id}',
       's2.editorCreateTitle': 'إنشاء سؤال وخيارات إجابة جديدة',
-      's2.editorEditTitle': 'تعديل السؤال #{id} والخيارات',
+      's2.editorEditTitle': 'تعديل السؤال #{id}',
       's2.btnSaveNew': 'حفظ السؤال والخيارات',
-      's2.btnSaveEdit': 'تحديث السؤال والخيارات',
+      's2.btnSaveEdit': 'تحديث السؤال',
       's2.emptyList': 'لم يتم تأليف أي أسئلة لهذا البرنامج بعد.',
       's2.ptsUnit': '{pts} نقطة',
       's2.optionsCount': '{count} خيارات',
-      's2.editBtnTitle': 'تعديل السؤال والخيارات',
+      's2.editBtnTitle': 'تعديل السؤال',
       's2.delBtnTitle': 'حذف السؤال',
       's2.optRadioTitle': 'تحديد كإجابة صحيحة وحيدة',
       's2.optPlaceholder': 'نص خيار الإجابة {num}...',
@@ -510,7 +509,7 @@
       's2.traceStep2Sub': '↳ تم حفظ {count} خيارات مرتبطة بـ questionId={id}',
       's2.toastSavedTitle': 'تم حفظ السؤال والخيارات',
       's2.toastSavedMsg': 'تم إنشاء questionId={id} مع {count} خيارات.',
-      's2.toastUpdatedTitle': 'تم تحديث السؤال والخيارات',
+      's2.toastUpdatedTitle': 'تم تحديث السؤال',
       's2.toastUpdatedMsg': 'تم تحديث questionId={id}.',
       's2.toastDeletedTitle': 'تم حذف السؤال',
       's2.toastDeletedMsg': 'تمت إزالة questionId={id} وخياراته.',
@@ -689,9 +688,7 @@
     if (persist) {
       try {
         localStorage.setItem(LANG_STORAGE_KEY, currentLang);
-      } catch (_) {
-        // Ignore storage errors
-      }
+      } catch (_) {}
     }
     applyStaticTranslations();
     renderProgramsTable();
@@ -705,7 +702,7 @@
   }
 
   // ======================================================================
-  // 1C. NORMALIZERS & FALLBACK DATA
+  // 1C. NORMALIZERS & PRODUCTION STATE
   // ======================================================================
   function normalizeUserRecord(u) {
     const uid = Number(u.employeeId ?? u.employee_id ?? u.user_id ?? u.userId ?? u.id ?? 0);
@@ -825,135 +822,13 @@
     };
   }
 
-  let IT_DB_USERS = [
-    { user_id: 125, civil_id: '123456789012', emp_code: 'CID-123456789012', full_name: 'Ahmed Ali', email: 'ahmed.ali@kpost.internal', department: 'Logistics Operations' },
-    { user_id: 8801, civil_id: '289010112345', emp_code: 'KP-1042', full_name: 'Arjun Subramanian', email: 'arjun.s@kpost.internal', department: 'Logistics Operations' },
-    { user_id: 8802, civil_id: '291051298765', emp_code: 'KP-1189', full_name: 'Meenakshi Sundaram', email: 'meenakshi.s@kpost.internal', department: 'Enterprise IT' },
-    { user_id: 8803, civil_id: '288031445678', emp_code: 'KP-1204', full_name: 'Karthik Narayanan', email: 'karthik.n@kpost.internal', department: 'Finance & Billing' },
-    { user_id: 8804, civil_id: '293082233445', emp_code: 'KP-1315', full_name: 'Priya Dharshini', email: 'priya.d@kpost.internal', department: 'Customer Support' },
-    { user_id: 8805, civil_id: '285110998877', emp_code: 'KP-1402', full_name: 'Vikramaditya Menon', email: 'vikram.m@kpost.internal', department: 'Executive Leadership' }
-  ];
-
-  let programs = [
-    {
-      awareness_id: 101,
-      title: 'Annual Phishing & Social Engineering Defense',
-      version_no: '2.4',
-      description: 'Mandatory annual module covering spear-phishing indicators, BEC scams, QR code phishing, and KPOST incident reporting.',
-      training_type: 'ANNUAL',
-      ppt_filename: 'KPOST_Phishing_Defense_v2.4_2026.pptx',
-      ppt_object_path: 'gs://kpost-sec-awareness-prod/programs/2026/9f8a21_KPOST_Phishing_Defense_v2.4_2026.pptx',
-      ppt_sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-      requires_quiz: 1,
-      passing_score: 80,
-      max_attempts: 3,
-      requires_acknowledgement: 1,
-      effective_from: '2026-01-15',
-      effective_to: '2026-12-31',
-      due_days: 14,
-      status: 'ACTIVE'
-    },
-    {
-      awareness_id: 102,
-      title: 'Customer PII & Data Privacy Handling Policy',
-      version_no: '1.2',
-      description: 'Guidelines for handling customer shipment manifests, national ID verification logs, and privacy compliance.',
-      training_type: 'DATA_PRIVACY',
-      ppt_filename: 'KPOST_Data_Privacy_Standards_v1.2.pptx',
-      ppt_object_path: 'gs://kpost-sec-awareness-prod/programs/2026/4c1d88_KPOST_Data_Privacy_Standards_v1.2.pptx',
-      ppt_sha256: '8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4',
-      requires_quiz: 1,
-      passing_score: 85,
-      max_attempts: 3,
-      requires_acknowledgement: 1,
-      effective_from: '2026-02-01',
-      effective_to: '2026-12-31',
-      due_days: 30,
-      status: 'ACTIVE'
-    },
-    {
-      awareness_id: 103,
-      title: 'Executive Security Briefing: Zero-Trust Rollout',
-      version_no: '1.0',
-      description: 'Informational deck outlining hardware security key distribution and conditional access policies. No quiz required.',
-      training_type: 'SPECIAL',
-      ppt_filename: 'KPOST_ZeroTrust_Briefing_2026.ppt',
-      ppt_object_path: 'gs://kpost-sec-awareness-prod/programs/2026/7a01e2_KPOST_ZeroTrust_Briefing_2026.ppt',
-      ppt_sha256: '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae',
-      requires_quiz: 0,
-      passing_score: null,
-      max_attempts: null,
-      requires_acknowledgement: 1,
-      effective_from: '2026-03-10',
-      effective_to: '2026-12-31',
-      due_days: 7,
-      status: 'ACTIVE'
-    }
-  ];
-
-  let questions = [
-    {
-      question_id: 5001,
-      awareness_id: 101,
-      question_text: 'You receive an urgent email from "IT-Support@kpost-verify-portal.com" asking you to re-validate your SSO password within 2 hours. What is the safest immediate action?',
-      question_type: 'SINGLE',
-      points: 2,
-      display_order: 1,
-      options: [
-        { option_id: 9001, question_id: 5001, option_text: 'Click the link to inspect the SSL certificate', is_correct: 0, display_order: 1 },
-        { option_id: 9002, question_id: 5001, option_text: 'Report via the KPOST Phish-Alert button without clicking links', is_correct: 1, display_order: 2 },
-        { option_id: 9003, question_id: 5001, option_text: 'Reply asking the sender for their employee badge number', is_correct: 0, display_order: 3 }
-      ]
-    },
-    {
-      question_id: 5002,
-      awareness_id: 101,
-      question_text: 'KPOST Information Security staff will occasionally ask for your MFA one-time passcode over chat to troubleshoot login issues.',
-      question_type: 'TRUE_FALSE',
-      points: 1,
-      display_order: 2,
-      options: [
-        { option_id: 9005, question_id: 5002, option_text: 'True', is_correct: 0, display_order: 1 },
-        { option_id: 9006, question_id: 5002, option_text: 'False', is_correct: 1, display_order: 2 }
-      ]
-    }
-  ];
-
-  let assignments = [
-    {
-      assignment_id: 70001,
-      awareness_id: 101,
-      user_id: 125,
-      assignment_reason: 'NEW_EMPLOYEE',
-      assigned_by: 'sec_admin@kpost.internal',
-      assigned_at: '2026-11-10T08:00:00Z',
-      due_date: '2026-11-24',
-      status: 'COMPLETED',
-      first_viewed_at: '2026-11-11T10:14:22Z',
-      completed_at: '2026-11-11T10:39:05Z',
-      exemption_reason: null,
-      exempted_by: null,
-      exempted_at: null
-    },
-    {
-      assignment_id: 70002,
-      awareness_id: 101,
-      user_id: 8802,
-      assignment_reason: 'ANNUAL',
-      assigned_by: 'sec_admin@kpost.internal',
-      assigned_at: '2026-11-22T09:30:00Z',
-      due_date: '2026-12-20',
-      status: 'IN_PROGRESS',
-      first_viewed_at: '2026-11-25T15:02:11Z',
-      completed_at: null,
-      exemption_reason: null,
-      exempted_by: null,
-      exempted_at: null
-    }
-  ];
+  let IT_DB_USERS = [];
+  let programs = [];
+  let questions = [];
+  let assignments = [];
 
   // ======================================================================
-  // 2. UTILITY FUNCTIONS & API CALLS
+  // 2. UTILITY FUNCTIONS & REST API CALLS
   // ======================================================================
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -1009,7 +884,7 @@
     stack.appendChild(el);
     setTimeout(() => {
       if (el.parentNode) el.remove();
-    }, 4200);
+    }, 4500);
   }
 
   function updateNavCounts() {
@@ -1025,7 +900,7 @@
         method: 'GET',
         headers: buildHeaders(false)
       });
-      if (!response.ok) return;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const data = await response.json();
       const rawList = Array.isArray(data) ? data : extractList(data);
@@ -1036,18 +911,16 @@
           ? [data]
           : [];
 
-      if (list.length > 0 || Array.isArray(data)) {
-        programs = list.map(normalizeProgramRecord);
-        if (!programs.some((p) => p.awareness_id === selectedQuestionProgramId) && programs[0]) {
-          selectedQuestionProgramId = programs[0].awareness_id;
-        }
-        updateNavCounts();
-        renderProgramsTable();
-        populateQuestionProgramDropdown();
-        populateAssignmentProgramFilter();
+      programs = list.map(normalizeProgramRecord);
+      if ((!selectedQuestionProgramId || !programs.some((p) => p.awareness_id === selectedQuestionProgramId)) && programs[0]) {
+        selectedQuestionProgramId = programs[0].awareness_id;
       }
-    } catch (_) {
-      // Retain existing state on transient error
+      updateNavCounts();
+      renderProgramsTable();
+      populateQuestionProgramDropdown();
+      populateAssignmentProgramFilter();
+    } catch (err) {
+      showToast('error', 'Programs Load Failed', `GET /awareness-programs failed (${err.message}).`);
     }
   }
 
@@ -1075,39 +948,26 @@
         headers: buildHeaders(false),
         body: formData
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => null);
+        throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
+      }
 
       const created = await response.json().catch(() => ({}));
-      const newId = Number(
-        created?.awarenessId ?? created?.awareness_id ?? created?.id ?? Math.max(100, ...programs.map((p) => p.awareness_id)) + 1
-      );
-
+      const newId = Number(created?.awarenessId ?? created?.awareness_id ?? created?.id ?? 0);
       const resolvedTitle = created?.title && created.title !== 'string' ? created.title : payload.title;
 
-      programs.unshift({
-        awareness_id: newId,
-        ...payload,
-        title: resolvedTitle,
-        ppt_filename: created?.pptFileName || payload.ppt_filename,
-        ppt_object_path: created?.pptBucketPath || payload.ppt_object_path,
-        ppt_sha256: created?.pptHash || payload.ppt_sha256
-      });
+      await getProgramsApi();
 
       showToast(
         'success',
         t('drawer.toastCreatedTitle'),
-        t('drawer.toastCreatedMsg', { title: resolvedTitle, version: payload.version_no, id: newId })
+        t('drawer.toastCreatedMsg', { title: resolvedTitle, version: payload.version_no, id: newId || '—' })
       );
       return true;
-    } catch (_) {
-      const newId = Math.max(100, ...programs.map((p) => p.awareness_id)) + 1;
-      programs.unshift({ awareness_id: newId, ...payload });
-      showToast(
-        'warning',
-        t('drawer.toastCreatedTitle'),
-        `${t('drawer.toastCreatedMsg', { title: payload.title, version: payload.version_no, id: newId })} (Local)`
-      );
-      return true;
+    } catch (err) {
+      showToast('error', 'Program Creation Failed', err.message);
+      return false;
     }
   }
 
@@ -1133,32 +993,21 @@
         headers: buildHeaders(true),
         body: JSON.stringify(patchBody)
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => null);
+        throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
+      }
 
-      const updated = await response.json().catch(() => null);
-      const serverProg = updated?.program ? normalizeProgramRecord(updated.program) : null;
-      programs = programs.map((p) => {
-        if (p.awareness_id !== programId) return p;
-        const merged = { ...p, ...payload, ...(serverProg || {}) };
-        if (!merged.ppt_filename) merged.ppt_filename = p.ppt_filename;
-        if (!merged.ppt_object_path) merged.ppt_object_path = p.ppt_object_path;
-        if (!merged.ppt_sha256) merged.ppt_sha256 = p.ppt_sha256;
-        return merged;
-      });
+      await getProgramsApi();
       showToast(
         'success',
         t('drawer.toastUpdatedTitle'),
         t('drawer.toastUpdatedMsg', { title: payload.title, version: payload.version_no })
       );
       return true;
-    } catch (_) {
-      programs = programs.map((p) => (p.awareness_id === programId ? { ...p, ...payload } : p));
-      showToast(
-        'warning',
-        t('drawer.toastUpdatedTitle'),
-        `${t('drawer.toastUpdatedMsg', { title: payload.title, version: payload.version_no })} (Local)`
-      );
-      return true;
+    } catch (err) {
+      showToast('error', 'Program Update Failed', err.message);
+      return false;
     }
   }
 
@@ -1179,28 +1028,20 @@
       populateAssignmentProgramFilter();
       showToast('success', t('s1.toastDeletedTitle'), t('s1.toastDeletedMsg', { id: programId }));
       return true;
-    } catch (_) {
-      programs = programs.filter((p) => p.awareness_id !== programId);
-      updateNavCounts();
-      renderProgramsTable();
-      populateQuestionProgramDropdown();
-      populateAssignmentProgramFilter();
-      showToast('warning', t('s1.toastDeletedTitle'), `${t('s1.toastDeletedMsg', { id: programId })} (Local)`);
-      return true;
+    } catch (err) {
+      showToast('error', t('s1.toastDeleteBlockedTitle'), err.message);
+      return false;
     }
   }
 
   // --- Module 2 API: Awareness Question (Endpoints 2.1 - 2.7) ---
-  async function getQuestionsApi(programId) {
+  async function getQuestionsApi() {
     try {
       const response = await safeFetch(ALL_QUESTIONS_WITH_OPTIONS_API, {
         method: 'GET',
         headers: buildHeaders(false)
       });
-      if (!response.ok) {
-        renderQuestionsWorkspace();
-        return;
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const data = await response.json();
       const rawList = Array.isArray(data) ? data : extractList(data);
@@ -1211,91 +1052,72 @@
           ? [data]
           : [];
 
-      const normalized = list
-        .map(normalizeQuestionRecord)
-        .filter((q) => !programId || q.awareness_id === programId || q.awareness_id === 0);
-
-      questions = [
-        ...questions.filter((q) => q.awareness_id !== programId),
-        ...normalized.map((q) => ({ ...q, awareness_id: q.awareness_id || programId }))
-      ];
+      questions = list.map(normalizeQuestionRecord);
       updateNavCounts();
       renderProgramsTable();
+      populateQuestionProgramDropdown();
       renderQuestionsWorkspace();
-    } catch (_) {
+    } catch (err) {
+      showToast('error', 'Questions Load Failed', err.message);
       renderQuestionsWorkspace();
     }
   }
 
-  async function createQuestionWithOptionsApi(reqBody, fallbackQuestionId, fallbackOptions) {
-    try {
-      const response = await safeFetch(QUESTION_WITH_OPTIONS_API, {
-        method: 'POST',
-        headers: buildHeaders(true),
-        body: JSON.stringify(reqBody)
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-      const created = await response.json().catch(() => ({}));
-      const obtainedId = Number(created?.questionId ?? created?.question_id ?? created?.id ?? fallbackQuestionId);
-      return {
-        questionId: obtainedId,
-        options: fallbackOptions.map((o) => ({ ...o, question_id: obtainedId })),
-        statusCode: '201 Created'
-      };
-    } catch (_) {
-      return {
-        questionId: fallbackQuestionId,
-        options: fallbackOptions,
-        statusCode: '201 Created (Local)'
-      };
+  async function createQuestionWithOptionsApi(reqBody) {
+    const response = await safeFetch(QUESTION_WITH_OPTIONS_API, {
+      method: 'POST',
+      headers: buildHeaders(true),
+      body: JSON.stringify(reqBody)
+    });
+    if (!response.ok) {
+      const errBody = await response.json().catch(() => null);
+      throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
     }
+    const created = await response.json().catch(() => ({}));
+    return Number(created?.questionId ?? created?.question_id ?? created?.id ?? 0);
   }
 
-  async function patchQuestionApi(questionId, questionText) {
-    try {
-      const response = await safeFetch(`${QUESTIONS_API}/${questionId}`, {
-        method: 'PATCH',
-        headers: buildHeaders(true),
-        body: JSON.stringify({ questionText })
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return '200 OK';
-    } catch (_) {
-      return '200 OK (Local)';
+  async function patchQuestionApi(questionId, patchPayload) {
+    const response = await safeFetch(`${QUESTIONS_API}/${questionId}`, {
+      method: 'PATCH',
+      headers: buildHeaders(true),
+      body: JSON.stringify(patchPayload)
+    });
+    if (!response.ok) {
+      const errBody = await response.json().catch(() => null);
+      throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
     }
+    return '200 OK';
   }
 
   async function deleteQuestionWithOptionsApi(questionId) {
-    try {
-      const response = await safeFetch(`${QUESTION_WITH_OPTIONS_API}/${questionId}`, {
-        method: 'DELETE',
-        headers: buildHeaders(false)
-      });
-      return response.ok;
-    } catch (_) {
-      return false;
+    const response = await safeFetch(`${QUESTION_WITH_OPTIONS_API}/${questionId}`, {
+      method: 'DELETE',
+      headers: buildHeaders(false)
+    });
+    if (!response.ok) {
+      const errBody = await response.json().catch(() => null);
+      throw new Error(errBody?.message || 'Cannot delete question: submitted quiz answers may exist.');
     }
+    return true;
   }
 
   // --- Module 3 API: Awareness Assignment & Users (Endpoints 3.1 - 3.6 + GetUsers) ---
   async function getUsersApi(query = '') {
-    if (!GET_USERS_API) return IT_DB_USERS;
     try {
       const url = query ? `${GET_USERS_API}?search=${encodeURIComponent(query)}` : GET_USERS_API;
       const response = await safeFetch(url, {
         method: 'GET',
         headers: buildHeaders(false)
       });
-      if (!response.ok) return IT_DB_USERS;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const data = await response.json();
       const rawList = Array.isArray(data) ? data : extractList(data);
-      if (rawList.length > 0) {
-        IT_DB_USERS = rawList.map(normalizeUserRecord).filter((u) => u.user_id > 0);
-      }
+      IT_DB_USERS = rawList.map(normalizeUserRecord).filter((u) => u.user_id > 0);
       return IT_DB_USERS;
-    } catch (_) {
+    } catch (err) {
+      showToast('error', 'Employee Lookup Failed', `Accounts/GetUsers failed (${err.message}).`);
       return IT_DB_USERS;
     }
   }
@@ -1306,10 +1128,7 @@
         method: 'GET',
         headers: buildHeaders(false)
       });
-      if (!response.ok) {
-        renderAssignmentsTable();
-        return;
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const data = await response.json();
       const rawList = Array.isArray(data) ? data : extractList(data);
@@ -1320,16 +1139,15 @@
           ? [data]
           : [];
 
-      if (list.length > 0 || Array.isArray(data)) {
-        const existingById = new Map(assignments.map((item) => [item.assignment_id, item]));
-        assignments = list.map((raw) => {
-          const aid = Number(raw.assignmentId ?? raw.assignment_id ?? raw.id ?? 0);
-          return normalizeAssignmentRecord(raw, existingById.get(aid) || null);
-        });
-        updateNavCounts();
-        renderAssignmentsTable();
-      }
-    } catch (_) {
+      const existingById = new Map(assignments.map((item) => [item.assignment_id, item]));
+      assignments = list.map((raw) => {
+        const aid = Number(raw.assignmentId ?? raw.assignment_id ?? raw.id ?? 0);
+        return normalizeAssignmentRecord(raw, existingById.get(aid) || null);
+      });
+      updateNavCounts();
+      renderAssignmentsTable();
+    } catch (err) {
+      showToast('error', 'Assignments Load Failed', err.message);
       renderAssignmentsTable();
     }
   }
@@ -1348,99 +1166,81 @@
         status: 'PENDING'
       };
 
-      try {
-        const response = await safeFetch(ASSIGNMENTS_API, {
-          method: 'POST',
-          headers: buildHeaders(true),
-          body: JSON.stringify(reqBody)
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const resData = await response.json().catch(() => ({}));
-        const aObj = resData?.assignment || {};
-        const resolvedUid = Number(aObj.employeeId ?? aObj.employee_id ?? 0) > 0 ? Number(aObj.employeeId) : uid;
-        const resolvedStatus =
-          aObj.status && String(aObj.status).trim() ? String(aObj.status).toUpperCase() : 'PENDING';
-
-        createdRecords.push({
-          assignment_id: Number(
-            aObj.assignmentId ?? aObj.assignment_id ?? Math.max(70000, ...assignments.map((a) => a.assignment_id)) + 1 + i
-          ),
-          awareness_id: awarenessId,
-          user_id: resolvedUid,
-          assignment_reason: aObj.assignmentReason || reason,
-          assigned_by: CURRENT_ADMIN.email,
-          assigned_at: aObj.assignedAt || nowIso,
-          due_date: String(aObj.dueAt || dueDate).split('T')[0],
-          status: resolvedStatus,
-          first_viewed_at: aObj.firstViewedAt || null,
-          completed_at: aObj.completedAt || null,
-          exemption_reason: aObj.exemptionReason || null,
-          exempted_by: aObj.exemptedBy || null,
-          exempted_at: aObj.exemptedAt || null
-        });
-      } catch (_) {
-        createdRecords.push({
-          assignment_id: Math.max(70000, ...assignments.map((a) => a.assignment_id)) + 1 + i,
-          awareness_id: awarenessId,
-          user_id: uid,
-          assignment_reason: reason,
-          assigned_by: CURRENT_ADMIN.email,
-          assigned_at: nowIso,
-          due_date: dueDate,
-          status: 'PENDING',
-          first_viewed_at: null,
-          completed_at: null,
-          exemption_reason: null,
-          exempted_by: null,
-          exempted_at: null
-        });
+      const response = await safeFetch(ASSIGNMENTS_API, {
+        method: 'POST',
+        headers: buildHeaders(true),
+        body: JSON.stringify(reqBody)
+      });
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => null);
+        throw new Error(errBody?.message || errBody?.title || `Failed for employeeId ${uid} (HTTP ${response.status})`);
       }
+
+      const resData = await response.json().catch(() => ({}));
+      const aObj = resData?.assignment || {};
+      const resolvedUid = Number(aObj.employeeId ?? aObj.employee_id ?? 0) > 0 ? Number(aObj.employeeId) : uid;
+      const resolvedStatus =
+        aObj.status && String(aObj.status).trim() ? String(aObj.status).toUpperCase() : 'PENDING';
+
+      createdRecords.push({
+        assignment_id: Number(aObj.assignmentId ?? aObj.assignment_id ?? 0),
+        awareness_id: awarenessId,
+        user_id: resolvedUid,
+        assignment_reason: aObj.assignmentReason || reason,
+        assigned_by: CURRENT_ADMIN.email,
+        assigned_at: aObj.assignedAt || nowIso,
+        due_date: String(aObj.dueAt || dueDate).split('T')[0],
+        status: resolvedStatus,
+        first_viewed_at: aObj.firstViewedAt || null,
+        completed_at: aObj.completedAt || null,
+        exemption_reason: aObj.exemptionReason || null,
+        exempted_by: aObj.exemptedBy || null,
+        exempted_at: aObj.exemptedAt || null
+      });
     }
 
     assignments = [...createdRecords, ...assignments];
   }
 
   async function exemptAssignmentApi(assignmentId, reasonText, fallbackRecord) {
-    try {
-      const response = await safeFetch(`${ASSIGNMENTS_API}/${assignmentId}/exempt`, {
-        method: 'PATCH',
-        headers: buildHeaders(true),
-        body: JSON.stringify({ reason: reasonText })
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-      const resData = await response.json().catch(() => ({}));
-      const aObj = resData?.assignment || {};
-      assignments = assignments.map((a) =>
-        a.assignment_id === assignmentId
-          ? {
-              ...a,
-              ...fallbackRecord,
-              status: 'EXEMPTED',
-              exemption_reason: aObj.exemptionReason || reasonText,
-              exempted_by: aObj.exemptedBy ? String(aObj.exemptedBy) : fallbackRecord.exempted_by,
-              exempted_at: aObj.exemptedAt || fallbackRecord.exempted_at
-            }
-          : a
-      );
-    } catch (_) {
-      assignments = assignments.map((a) => (a.assignment_id === assignmentId ? { ...a, ...fallbackRecord } : a));
+    const response = await safeFetch(`${ASSIGNMENTS_API}/${assignmentId}/exempt`, {
+      method: 'PATCH',
+      headers: buildHeaders(true),
+      body: JSON.stringify({ reason: reasonText })
+    });
+    if (!response.ok) {
+      const errBody = await response.json().catch(() => null);
+      throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
     }
+
+    const resData = await response.json().catch(() => ({}));
+    const aObj = resData?.assignment || {};
+    assignments = assignments.map((a) =>
+      a.assignment_id === assignmentId
+        ? {
+            ...a,
+            ...fallbackRecord,
+            status: 'EXEMPTED',
+            exemption_reason: aObj.exemptionReason || reasonText,
+            exempted_by: aObj.exemptedBy ? String(aObj.exemptedBy) : fallbackRecord.exempted_by,
+            exempted_at: aObj.exemptedAt || fallbackRecord.exempted_at
+          }
+        : a
+    );
   }
 
   async function patchAssignmentApi(assignmentId, fallbackRecord) {
-    try {
-      await safeFetch(`${ASSIGNMENTS_API}/${assignmentId}`, {
-        method: 'PATCH',
-        headers: buildHeaders(true),
-        body: JSON.stringify({
-          awarenessId: fallbackRecord.awareness_id,
-          assignmentReason: fallbackRecord.assignment_reason || 'ANNUAL'
-        })
-      });
-    } catch (_) {
-      // Fallback local state below
+    const response = await safeFetch(`${ASSIGNMENTS_API}/${assignmentId}`, {
+      method: 'PATCH',
+      headers: buildHeaders(true),
+      body: JSON.stringify({
+        awarenessId: fallbackRecord.awareness_id,
+        assignmentReason: fallbackRecord.assignment_reason || 'ANNUAL'
+      })
+    });
+    if (!response.ok) {
+      const errBody = await response.json().catch(() => null);
+      throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
     }
     assignments = assignments.map((a) => (a.assignment_id === assignmentId ? { ...a, ...fallbackRecord } : a));
   }
@@ -1456,11 +1256,8 @@
       updateNavCounts();
       renderAssignmentsTable();
       showToast('success', t('s3.toastDeletedTitle'), t('s3.toastDeletedMsg', { id: assignmentId }));
-    } catch (_) {
-      assignments = assignments.filter((a) => a.assignment_id !== assignmentId);
-      updateNavCounts();
-      renderAssignmentsTable();
-      showToast('warning', t('s3.toastDeletedTitle'), `${t('s3.toastDeletedMsg', { id: assignmentId })} (Local)`);
+    } catch (err) {
+      showToast('error', 'Delete Failed', err.message);
     }
   }
 
@@ -1484,7 +1281,7 @@
     } else if (tabName === 'questions') {
       populateQuestionProgramDropdown();
       renderQuestionsWorkspace();
-      getQuestionsApi(selectedQuestionProgramId);
+      getQuestionsApi();
     } else if (tabName === 'assignments') {
       populateAssignmentProgramFilter();
       renderAssignmentsTable();
@@ -1660,6 +1457,7 @@
   const pEffectiveTo = document.getElementById('p-effective-to');
 
   const pptDropzone = document.getElementById('ppt-dropzone');
+  const pptEditReadonlyNote = document.getElementById('ppt-edit-readonly-note');
   const pptFileInput = document.getElementById('ppt-file-input');
   const pptUploadProgress = document.getElementById('ppt-upload-progress');
   const pptUploadStep = document.getElementById('ppt-upload-step');
@@ -1832,7 +1630,11 @@
     [pTitle, pVersion, pType, pStatus, pDesc, pRequiresQuiz, pRequiresAck, pEffective, pEffectiveTo, pDueDays].forEach((el) => {
       el.disabled = isReadOnly;
     });
-    pptDropzone.style.display = isReadOnly ? 'none' : 'block';
+
+    pptDropzone.style.display = mode === 'create' ? 'block' : 'none';
+    if (pptEditReadonlyNote) {
+      pptEditReadonlyNote.style.display = mode === 'edit' ? 'block' : 'none';
+    }
 
     lblRequiresAck.textContent = t('drawer.reqAck', { val: pRequiresAck.checked ? 1 : 0 });
     renderPptMetaBox();
@@ -1872,7 +1674,7 @@
   });
 
   pptDropzone.addEventListener('click', () => {
-    if (drawerMode !== 'view') pptFileInput.click();
+    if (drawerMode === 'create') pptFileInput.click();
   });
 
   pptFileInput.addEventListener('change', async (e) => {
@@ -1967,17 +1769,20 @@
 
     btnSubmitProgram.disabled = true;
     try {
+      let ok = false;
       if (drawerMode === 'create') {
-        await createProgramWithPptApi(payload, currentSelectedPptFile);
+        ok = await createProgramWithPptApi(payload, currentSelectedPptFile);
       } else if (drawerMode === 'edit') {
-        await patchProgramApi(editingProgramId, payload);
+        ok = await patchProgramApi(editingProgramId, payload);
       }
 
-      updateNavCounts();
-      renderProgramsTable();
-      populateQuestionProgramDropdown();
-      populateAssignmentProgramFilter();
-      closeProgramDrawer();
+      if (ok) {
+        updateNavCounts();
+        renderProgramsTable();
+        populateQuestionProgramDropdown();
+        populateAssignmentProgramFilter();
+        closeProgramDrawer();
+      }
     } finally {
       btnSubmitProgram.disabled = false;
     }
@@ -1986,7 +1791,7 @@
   // ======================================================================
   // 6. SCREEN 2: UNIFIED QUESTION & OPTION BANK
   // ======================================================================
-  let selectedQuestionProgramId = 101;
+  let selectedQuestionProgramId = 0;
   let editingQuestionId = null;
   let currentQuestionType = 'SINGLE';
   let draftOptions = [];
@@ -2002,6 +1807,8 @@
   const qPointsInput = document.getElementById('q-points');
   const qOrderInput = document.getElementById('q-order');
   const qTextInput = document.getElementById('q-text');
+  const qOptionsSub = document.getElementById('q-options-sub');
+  const qSeqHint = document.getElementById('q-seq-hint');
   const optionsRowsContainer = document.getElementById('options-rows-container');
   const btnAddOption = document.getElementById('btn-add-option');
   const btnCancelQEdit = document.getElementById('btn-cancel-q-edit');
@@ -2010,7 +1817,7 @@
   const qTraceGrid = document.getElementById('q-trace-grid');
 
   function populateQuestionProgramDropdown() {
-    if (!programs.some((p) => p.awareness_id === selectedQuestionProgramId) && programs[0]) {
+    if ((!selectedQuestionProgramId || !programs.some((p) => p.awareness_id === selectedQuestionProgramId)) && programs[0]) {
       selectedQuestionProgramId = programs[0].awareness_id;
     }
 
@@ -2021,7 +1828,9 @@
       })
       .join('');
 
-    questionProgramSelect.value = String(selectedQuestionProgramId);
+    if (selectedQuestionProgramId) {
+      questionProgramSelect.value = String(selectedQuestionProgramId);
+    }
     const activeProg = programs.find((p) => p.awareness_id === selectedQuestionProgramId);
     questionNoQuizWarning.style.display = activeProg && activeProg.requires_quiz === 0 ? 'block' : 'none';
   }
@@ -2032,10 +1841,12 @@
     const progQs = questions.filter((q) => q.awareness_id === selectedQuestionProgramId);
 
     qEditorTitle.textContent = t('s2.editorCreateTitle');
-    qEditorTargetId.textContent = t('s2.editorTargetId', { id: selectedQuestionProgramId });
+    qEditorTargetId.textContent = t('s2.editorTargetId', { id: selectedQuestionProgramId || '—' });
     btnSaveQuestion.textContent = t('s2.btnSaveNew');
     btnCancelQEdit.style.display = 'none';
     qFormError.style.display = 'none';
+    if (qOptionsSub) qOptionsSub.innerHTML = t('s2.optionsSub');
+    if (qSeqHint) qSeqHint.innerHTML = t('s2.seqHint');
 
     qTextInput.value = '';
     qPointsInput.value = 1;
@@ -2057,10 +1868,16 @@
     qEditorTitle.textContent = editingQuestionId
       ? t('s2.editorEditTitle', { id: editingQuestionId })
       : t('s2.editorCreateTitle');
-    qEditorTargetId.textContent = t('s2.editorTargetId', { id: selectedQuestionProgramId });
+    qEditorTargetId.textContent = t('s2.editorTargetId', { id: selectedQuestionProgramId || '—' });
     btnSaveQuestion.textContent = editingQuestionId ? t('s2.btnSaveEdit') : t('s2.btnSaveNew');
+    if (qOptionsSub) {
+      qOptionsSub.innerHTML = editingQuestionId ? t('s2.optionsEditLocked') : t('s2.optionsSub');
+    }
+    if (qSeqHint) {
+      qSeqHint.innerHTML = editingQuestionId ? t('s2.seqHintEdit') : t('s2.seqHint');
+    }
 
-    if (currentQuestionType === 'TRUE_FALSE' && draftOptions.length === 2) {
+    if (!editingQuestionId && currentQuestionType === 'TRUE_FALSE' && draftOptions.length === 2) {
       draftOptions[0].option_text = t('qtype.tfTrue');
       draftOptions[1].option_text = t('qtype.tfFalse');
     }
@@ -2078,6 +1895,8 @@
     btnSaveQuestion.textContent = t('s2.btnSaveEdit');
     btnCancelQEdit.style.display = 'inline-flex';
     qFormError.style.display = 'none';
+    if (qOptionsSub) qOptionsSub.innerHTML = t('s2.optionsEditLocked');
+    if (qSeqHint) qSeqHint.innerHTML = t('s2.seqHintEdit');
 
     qTextInput.value = q.question_text;
     qPointsInput.value = q.points;
@@ -2094,22 +1913,24 @@
   }
 
   function syncQuestionTypePills() {
+    const isEdit = Boolean(editingQuestionId);
     document.querySelectorAll('.type-pill-btn[data-qtype]').forEach((btn) => {
-      if (!btn.disabled) {
-        btn.classList.toggle('active', btn.dataset.qtype === currentQuestionType);
-      }
+      if (btn.dataset.qtype === 'MULTIPLE') return;
+      btn.disabled = isEdit;
+      btn.classList.toggle('active', btn.dataset.qtype === currentQuestionType);
     });
-    btnAddOption.style.display = currentQuestionType === 'TRUE_FALSE' ? 'none' : 'inline-flex';
+    btnAddOption.style.display = isEdit || currentQuestionType === 'TRUE_FALSE' ? 'none' : 'inline-flex';
   }
 
   function renderDraftOptions() {
     const isTF = currentQuestionType === 'TRUE_FALSE';
+    const isEdit = Boolean(editingQuestionId);
     optionsRowsContainer.innerHTML = draftOptions
       .map((opt, idx) => {
         const checked = opt.is_correct === 1 ? 'checked' : '';
         const rowClass = opt.is_correct === 1 ? 'option-row correct' : 'option-row';
         const removeBtn =
-          !isTF && draftOptions.length > 2
+          !isEdit && !isTF && draftOptions.length > 2
             ? `<button type="button" class="btn-ghost-icon danger btn-remove-opt" data-idx="${idx}" title="${escapeHtml(t('s2.optDelTitle'))}">✕</button>`
             : '';
         const correctTag =
@@ -2119,15 +1940,17 @@
 
         return `
           <div class="${rowClass}">
-            <input type="radio" name="correct_option_radio" ${checked} data-idx="${idx}" title="${escapeHtml(t('s2.optRadioTitle'))}" />
+            <input type="radio" name="correct_option_radio" ${checked} data-idx="${idx}" title="${escapeHtml(t('s2.optRadioTitle'))}" ${isEdit ? 'disabled' : ''} />
             <span class="mono ltr-inline" style="font-size:11px;color:var(--text-light);width:18px;">${idx + 1}.</span>
-            <input type="text" class="opt-text-input" data-idx="${idx}" value="${escapeHtml(opt.option_text)}" placeholder="${escapeHtml(t('s2.optPlaceholder', { num: idx + 1 }))}" ${isTF ? 'readonly' : ''} />
+            <input type="text" class="opt-text-input" data-idx="${idx}" value="${escapeHtml(opt.option_text)}" placeholder="${escapeHtml(t('s2.optPlaceholder', { num: idx + 1 }))}" ${isTF || isEdit ? 'disabled' : ''} />
             ${correctTag}
             ${removeBtn}
           </div>
         `;
       })
       .join('');
+
+    if (isEdit) return;
 
     optionsRowsContainer.querySelectorAll('input[type="radio"]').forEach((radio) => {
       radio.addEventListener('change', () => {
@@ -2165,8 +1988,8 @@
       .sort((a, b) => a.display_order - b.display_order);
 
     qListHeading.textContent = t('s2.listHeading', { count: progQs.length });
-    qListSub.textContent = t('s2.listSub', { id: selectedQuestionProgramId });
-    qEditorTargetId.textContent = t('s2.editorTargetId', { id: selectedQuestionProgramId });
+    qListSub.textContent = t('s2.listSub', { id: selectedQuestionProgramId || '—' });
+    qEditorTargetId.textContent = t('s2.editorTargetId', { id: selectedQuestionProgramId || '—' });
 
     if (progQs.length === 0) {
       questionsListContainer.innerHTML = `
@@ -2211,14 +2034,18 @@
     questionsListContainer.querySelectorAll('.btn-del-q').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const qid = Number(btn.dataset.qid);
-        await deleteQuestionWithOptionsApi(qid);
-        questions = questions.filter((item) => item.question_id !== qid);
-        if (editingQuestionId === qid) resetQuestionEditor();
-        updateNavCounts();
-        renderProgramsTable();
-        populateQuestionProgramDropdown();
-        renderQuestionsWorkspace();
-        showToast('warning', t('s2.toastDeletedTitle'), t('s2.toastDeletedMsg', { id: qid }));
+        try {
+          await deleteQuestionWithOptionsApi(qid);
+          questions = questions.filter((item) => item.question_id !== qid);
+          if (editingQuestionId === qid) resetQuestionEditor();
+          updateNavCounts();
+          renderProgramsTable();
+          populateQuestionProgramDropdown();
+          renderQuestionsWorkspace();
+          showToast('warning', t('s2.toastDeletedTitle'), t('s2.toastDeletedMsg', { id: qid }));
+        } catch (err) {
+          showToast('error', 'Delete Blocked', err.message);
+        }
       });
     });
   }
@@ -2228,12 +2055,12 @@
     const activeProg = programs.find((p) => p.awareness_id === selectedQuestionProgramId);
     questionNoQuizWarning.style.display = activeProg && activeProg.requires_quiz === 0 ? 'block' : 'none';
     resetQuestionEditor();
-    getQuestionsApi(selectedQuestionProgramId);
+    getQuestionsApi();
   });
 
   document.querySelectorAll('.type-pill-btn[data-qtype]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (btn.disabled) return;
+      if (btn.disabled || editingQuestionId) return;
       const nextType = btn.dataset.qtype;
       currentQuestionType = nextType;
       if (nextType === 'TRUE_FALSE') {
@@ -2255,7 +2082,7 @@
   });
 
   btnAddOption.addEventListener('click', () => {
-    if (currentQuestionType === 'TRUE_FALSE') return;
+    if (currentQuestionType === 'TRUE_FALSE' || editingQuestionId) return;
     draftOptions.push({ option_text: '', is_correct: 0 });
     renderDraftOptions();
   });
@@ -2271,118 +2098,96 @@
     qFormError.style.display = 'none';
 
     const promptText = qTextInput.value.trim();
-    const cleanedOptions = draftOptions
-      .map((o) => ({ ...o, option_text: (o.option_text || '').trim() }))
-      .filter((o) => o.option_text.length > 0);
-
     if (!promptText) {
       qFormError.textContent = t('s2.errPromptReq');
       qFormError.style.display = 'block';
       return;
     }
 
-    if (cleanedOptions.length < 2) {
-      qFormError.textContent = t('s2.errOptionsReq');
-      qFormError.style.display = 'block';
-      return;
-    }
-
-    const correctCount = cleanedOptions.reduce((sum, o) => sum + (o.is_correct === 1 ? 1 : 0), 0);
-    if (correctCount !== 1) {
-      qFormError.textContent = t('s2.errCorrectReq');
-      qFormError.style.display = 'block';
-      return;
-    }
-
     const pointsVal = Number(qPointsInput.value) || 1;
     const orderVal = Number(qOrderInput.value) || 1;
-    const fallbackQuestionId = editingQuestionId || Math.max(5000, ...questions.map((q) => q.question_id)) + 1;
-    let nextOptId = Math.max(9000, ...questions.flatMap((q) => q.options.map((o) => o.option_id))) + 1;
-
-    const fallbackOptions = cleanedOptions.map((o, idx) => ({
-      option_id: o.option_id || nextOptId++,
-      question_id: fallbackQuestionId,
-      option_text: o.option_text,
-      is_correct: o.is_correct,
-      display_order: idx + 1
-    }));
-
-    const atomicApiRequest = {
-      awarenessId: selectedQuestionProgramId,
-      questionText: promptText,
-      questionType: currentQuestionType,
-      displayOrder: orderVal,
-      points: pointsVal,
-      isActive: true,
-      options: cleanedOptions.map((o, idx) => ({
-        optionText: o.option_text,
-        displayOrder: idx + 1,
-        isCorrect: o.is_correct === 1,
-        isActive: true
-      }))
-    };
 
     btnSaveQuestion.disabled = true;
     try {
-      let obtainedQuestionId = fallbackQuestionId;
-      let savedOptions = fallbackOptions;
-      let step1Status = '200 OK';
-
       if (editingQuestionId) {
-        step1Status = await patchQuestionApi(editingQuestionId, promptText);
-        questions = questions.map((item) =>
-          item.question_id === editingQuestionId
-            ? {
-                ...item,
-                question_text: promptText,
-                question_type: currentQuestionType,
-                points: pointsVal,
-                display_order: orderVal,
-                options: fallbackOptions
-              }
-            : item
-        );
-        showToast('success', t('s2.toastUpdatedTitle'), t('s2.toastUpdatedMsg', { id: obtainedQuestionId }));
-      } else {
-        const res = await createQuestionWithOptionsApi(atomicApiRequest, fallbackQuestionId, fallbackOptions);
-        obtainedQuestionId = res.questionId;
-        savedOptions = res.options;
-        step1Status = res.statusCode;
-
-        questions.push({
-          question_id: obtainedQuestionId,
-          awareness_id: selectedQuestionProgramId,
-          question_text: promptText,
-          question_type: currentQuestionType,
+        const patchBody = {
+          questionText: promptText,
           points: pointsVal,
-          display_order: orderVal,
-          options: savedOptions
-        });
+          displayOrder: orderVal
+        };
+        const step1Status = await patchQuestionApi(editingQuestionId, patchBody);
+        await getQuestionsApi();
+
+        qTraceConsole.style.display = 'block';
+        qTraceGrid.innerHTML = `
+          <div class="trace-card" style="grid-column: span 2;">
+            <div style="font-size:11px;font-weight:700;color:#93c5fd;">PATCH /awareness-question/${editingQuestionId} (${escapeHtml(step1Status)})</div>
+            <pre>${escapeHtml(JSON.stringify(patchBody, null, 2))}</pre>
+          </div>
+        `;
+
+        showToast('success', t('s2.toastUpdatedTitle'), t('s2.toastUpdatedMsg', { id: editingQuestionId }));
+        resetQuestionEditor();
+      } else {
+        const cleanedOptions = draftOptions
+          .map((o) => ({ ...o, option_text: (o.option_text || '').trim() }))
+          .filter((o) => o.option_text.length > 0);
+
+        if (cleanedOptions.length < 2) {
+          qFormError.textContent = t('s2.errOptionsReq');
+          qFormError.style.display = 'block';
+          return;
+        }
+
+        const correctCount = cleanedOptions.reduce((sum, o) => sum + (o.is_correct === 1 ? 1 : 0), 0);
+        if (correctCount !== 1) {
+          qFormError.textContent = t('s2.errCorrectReq');
+          qFormError.style.display = 'block';
+          return;
+        }
+
+        const atomicApiRequest = {
+          awarenessId: selectedQuestionProgramId,
+          questionText: promptText,
+          questionType: currentQuestionType,
+          displayOrder: orderVal,
+          points: pointsVal,
+          isActive: true,
+          options: cleanedOptions.map((o, idx) => ({
+            optionText: o.option_text,
+            displayOrder: idx + 1,
+            isCorrect: o.is_correct === 1,
+            isActive: true
+          }))
+        };
+
+        const obtainedQuestionId = await createQuestionWithOptionsApi(atomicApiRequest);
+        await getQuestionsApi();
+
+        qTraceConsole.style.display = 'block';
+        qTraceGrid.innerHTML = `
+          <div class="trace-card">
+            <div style="font-size:11px;font-weight:700;color:#93c5fd;">${escapeHtml(t('s2.traceStep1', { code: '201 Created' }))}</div>
+            <div style="font-size:10.5px;color:#34d399;margin-top:2px;">${escapeHtml(t('s2.traceStep1Sub', { id: obtainedQuestionId }))}</div>
+            <pre>${escapeHtml(JSON.stringify(atomicApiRequest, null, 2))}</pre>
+          </div>
+          <div class="trace-card">
+            <div style="font-size:11px;font-weight:700;color:#93c5fd;">${escapeHtml(t('s2.traceStep2'))}</div>
+            <div style="font-size:10.5px;color:#34d399;margin-top:2px;">${escapeHtml(t('s2.traceStep2Sub', { count: cleanedOptions.length, id: obtainedQuestionId }))}</div>
+            <pre>${escapeHtml(JSON.stringify(atomicApiRequest.options, null, 2))}</pre>
+          </div>
+        `;
+
         showToast(
           'success',
           t('s2.toastSavedTitle'),
-          t('s2.toastSavedMsg', { id: obtainedQuestionId, count: savedOptions.length })
+          t('s2.toastSavedMsg', { id: obtainedQuestionId, count: cleanedOptions.length })
         );
+        resetQuestionEditor();
       }
-
-      qTraceConsole.style.display = 'block';
-      qTraceGrid.innerHTML = `
-        <div class="trace-card">
-          <div style="font-size:11px;font-weight:700;color:#93c5fd;">${escapeHtml(t('s2.traceStep1', { code: step1Status }))}</div>
-          <div style="font-size:10.5px;color:#34d399;margin-top:2px;">${escapeHtml(t('s2.traceStep1Sub', { id: obtainedQuestionId }))}</div>
-          <pre>${escapeHtml(JSON.stringify(atomicApiRequest, null, 2))}</pre>
-        </div>
-        <div class="trace-card">
-          <div style="font-size:11px;font-weight:700;color:#93c5fd;">${escapeHtml(t('s2.traceStep2'))}</div>
-          <div style="font-size:10.5px;color:#34d399;margin-top:2px;">${escapeHtml(t('s2.traceStep2Sub', { count: savedOptions.length, id: obtainedQuestionId }))}</div>
-          <pre>${escapeHtml(JSON.stringify(savedOptions, null, 2))}</pre>
-        </div>
-      `;
-
-      updateNavCounts();
-      renderProgramsTable();
-      populateQuestionProgramDropdown();
-      resetQuestionEditor();
+    } catch (err) {
+      qFormError.textContent = err.message;
+      qFormError.style.display = 'block';
     } finally {
       btnSaveQuestion.disabled = false;
     }
@@ -2503,7 +2308,7 @@
   assignFilterProgram.addEventListener('change', renderAssignmentsTable);
   assignFilterStatus.addEventListener('change', renderAssignmentsTable);
 
-  // --- Create Assignment Modal (`it_db.users` read-only search) ---
+  // --- Create Assignment Modal ---
   const assignCreateBackdrop = document.getElementById('assign-create-backdrop');
   const acProgramSelect = document.getElementById('ac-program');
   const acUserSearch = document.getElementById('ac-user-search');
@@ -2620,10 +2425,14 @@
 
     try {
       await createAssignmentsApi(awarenessId, userIdsArr, reason, dueDate, nowIso);
+      await getAssignmentsApi();
       updateNavCounts();
       renderAssignmentsTable();
       assignCreateBackdrop.classList.remove('open');
       showToast('success', t('ac.toastCreatedTitle', { count: userIdsArr.length }), t('ac.toastCreatedMsg'));
+    } catch (err) {
+      acError.textContent = err.message;
+      acError.style.display = 'block';
     } finally {
       submitBtn.disabled = false;
     }
@@ -2683,6 +2492,7 @@
 
     const a = assignments.find((item) => item.assignment_id === assignmentId);
     if (!a) return;
+
     const user = IT_DB_USERS.find((u) => u.user_id === a.user_id);
     const prog = programs.find((p) => p.awareness_id === a.awareness_id);
 
@@ -2692,13 +2502,13 @@
     aeEndpoint.textContent =
       mode === 'view' ? `GET /awareness-assignment/${a.assignment_id}` : `PATCH /awareness-assignment/${a.assignment_id}`;
 
-    btnAeSwitchEdit.style.display = mode === 'view' && a.status !== 'COMPLETED' ? 'inline-flex' : 'none';
+    btnAeSwitchEdit.style.display = mode === 'view' ? 'inline-flex' : 'none';
     btnSaveAssignEdit.style.display = mode === 'view' ? 'none' : 'inline-flex';
     btnCancelAssignEdit.textContent = mode === 'view' ? t('common.close') : t('common.cancel');
 
     document.getElementById('ae-emp-name').textContent = user ? user.full_name : `${t('common.unknown')} #${a.user_id}`;
     document.getElementById('ae-emp-meta').textContent = `employeeId: ${a.user_id} • CivilID: ${user ? user.civil_id || user.emp_code : '—'}`;
-    document.getElementById('ae-prog-title').textContent = prog ? `${prog.title} (v${prog.version_no})` : `#${a.awareness_id}`;
+    document.getElementById('ae-prog-title').textContent = prog ? prog.title : `#${a.awareness_id}`;
     const reasonKey = `reason.${a.assignment_reason}`;
     const reasonText = I18N.en[reasonKey] ? t(reasonKey) : a.assignment_reason;
     document.getElementById('ae-prog-meta').textContent = t('ae.reasonDueMeta', { reason: reasonText, due: a.due_date || '—' });
@@ -2709,13 +2519,12 @@
     document.getElementById('ae-ro-exempted-at').textContent = formatTimestamp(a.exempted_at);
 
     aeReasonSelect.value = a.assignment_reason || 'ANNUAL';
-    aeStatusSelect.value = a.status;
-    aeExemptionReason.value = a.exemption_reason || '';
+    aeReasonSelect.disabled = mode === 'view';
 
-    const isReadOnly = mode === 'view' || a.status === 'COMPLETED';
-    aeReasonSelect.disabled = isReadOnly;
-    aeStatusSelect.disabled = isReadOnly;
-    aeExemptionReason.disabled = isReadOnly;
+    aeStatusSelect.value = a.status;
+    aeStatusSelect.disabled = mode === 'view';
+    aeExemptionReason.value = a.exemption_reason || '';
+    aeExemptionReason.disabled = mode === 'view';
 
     syncExemptionBoxVisibility();
     assignEditBackdrop.classList.add('open');
@@ -2730,7 +2539,7 @@
     aeError.style.display = 'none';
     const nextReason = aeReasonSelect.value;
     const nextStatus = aeStatusSelect.value;
-    const reasonText = (aeExemptionReason.value || '').trim();
+    const reason = aeExemptionReason.value.trim();
 
     if (nextStatus === 'COMPLETED') {
       aeError.textContent = t('ae.errCompletedForbidden');
@@ -2738,85 +2547,100 @@
       return;
     }
 
-    if (nextStatus === 'EXEMPTED' && !reasonText) {
+    if (nextStatus === 'EXEMPTED' && !reason) {
       aeError.textContent = t('ae.errExemptionReq');
       aeError.style.display = 'block';
       return;
     }
 
-    const currentItem = assignments.find((a) => a.assignment_id === editingAssignmentId);
-    if (!currentItem) return;
+    const existing = assignments.find((a) => a.assignment_id === editingAssignmentId);
+    if (!existing) return;
 
-    const updatedItem = {
-      ...currentItem,
+    const updatedRecord = {
+      ...existing,
       assignment_reason: nextReason,
       status: nextStatus,
-      exemption_reason: nextStatus === 'EXEMPTED' ? reasonText : null,
-      exempted_by: nextStatus === 'EXEMPTED' ? (currentItem.exempted_by || CURRENT_ADMIN.email) : null,
-      exempted_at: nextStatus === 'EXEMPTED' ? (currentItem.exempted_at || new Date().toISOString()) : null
+      exemption_reason: nextStatus === 'EXEMPTED' ? reason : null,
+      exempted_by: nextStatus === 'EXEMPTED' ? CURRENT_ADMIN.email : null,
+      exempted_at: nextStatus === 'EXEMPTED' ? new Date().toISOString() : null
     };
 
     btnSaveAssignEdit.disabled = true;
     try {
       if (nextStatus === 'EXEMPTED') {
-        await exemptAssignmentApi(editingAssignmentId, reasonText, updatedItem);
+        await exemptAssignmentApi(editingAssignmentId, reason, updatedRecord);
       } else {
-        await patchAssignmentApi(editingAssignmentId, updatedItem);
+        await patchAssignmentApi(editingAssignmentId, updatedRecord);
       }
 
+      await getAssignmentsApi();
       renderAssignmentsTable();
       assignEditBackdrop.classList.remove('open');
       showToast('success', t('ae.toastUpdatedTitle', { id: editingAssignmentId }), t('ae.toastUpdatedMsg', { status: t(`status.${nextStatus}`) }));
+    } catch (err) {
+      aeError.textContent = err.message;
+      aeError.style.display = 'block';
     } finally {
       btnSaveAssignEdit.disabled = false;
     }
   });
 
   // ======================================================================
-  // 8. SCREEN 4 SPEC COPY & INITIAL BOOTSTRAP
+  // 8. SCREEN 4: COPY SPEC JSON & LANGUAGE SWITCHER EVENTS
   // ======================================================================
-  document.getElementById('btn-copy-spec').addEventListener('click', () => {
-    const code = document.getElementById('api-models-pre').textContent;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code);
+  document.getElementById('btn-copy-spec').addEventListener('click', async () => {
+    const text = document.getElementById('api-models-pre').textContent;
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
     }
-    showToast('success', t('s4.toastCopiedTitle'), t('s4.toastCopiedMsg'));
+    showToast('info', t('s4.toastCopiedTitle'), t('s4.toastCopiedMsg'));
   });
 
   document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
     btn.addEventListener('click', () => setLanguage(btn.dataset.lang, true));
   });
 
-  const btnLogout = document.getElementById('btn-logout');
-  if (btnLogout) {
-    btnLogout.addEventListener('click', clearSessionAndRedirect);
+  const logoutBtn = document.getElementById('btn-logout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', clearSessionAndRedirect);
   }
 
-  let savedLang = 'en';
-  try {
-    const stored = localStorage.getItem(LANG_STORAGE_KEY);
-    if (stored === 'ar' || stored === 'en') savedLang = stored;
-    const savedEmail = localStorage.getItem('kpost_user_email') || sessionStorage.getItem('kpost_user_email');
-    if (savedEmail) {
-      CURRENT_ADMIN.email = savedEmail;
-      const topbarEmailEl = document.getElementById('topbar-admin-email');
-      if (topbarEmailEl) topbarEmailEl.textContent = savedEmail;
-    }
-  } catch (_) {
-    // Ignore storage access errors
-  }
-
-  setLanguage(savedLang, false);
-  updateNavCounts();
-
-  // Enforce login session & load live API records
-  const activeToken = resolveToken();
-  if (!activeToken && REQUIRE_LOGIN_REDIRECT) {
+  // ======================================================================
+  // 9. INITIALIZATION (SEQUENTIAL USERS -> ASSIGNMENTS)
+  // ======================================================================
+  if (REQUIRE_LOGIN_REDIRECT && !resolveToken()) {
     clearSessionAndRedirect();
-  } else {
-    getProgramsApi();
-    getQuestionsApi(selectedQuestionProgramId);
-    getUsersApi();
-    getAssignmentsApi();
+    return;
   }
+
+  try {
+    const storedEmail = localStorage.getItem('kpost_user_email') || sessionStorage.getItem('kpost_user_email') || localStorage.getItem('kpost_user_civilid') || sessionStorage.getItem('kpost_user_civilid');
+    const topbarEmailEl = document.getElementById('topbar-admin-email');
+    if (storedEmail && topbarEmailEl) {
+      topbarEmailEl.textContent = storedEmail;
+    }
+  } catch (_) {}
+
+  let initialLang = 'en';
+  try {
+    const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+    if (savedLang === 'ar' || savedLang === 'en') initialLang = savedLang;
+  } catch (_) {}
+
+  setLanguage(initialLang, false);
+  updateNavCounts();
+  renderProgramsTable();
+  populateQuestionProgramDropdown();
+  resetQuestionEditor();
+  populateAssignmentProgramFilter();
+  renderAssignmentsTable();
+
+  (async function bootstrapConsole() {
+    await Promise.all([
+      getProgramsApi(),
+      getQuestionsApi(),
+      getUsersApi()
+    ]);
+    await getAssignmentsApi();
+  })();
 })();

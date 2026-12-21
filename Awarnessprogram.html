@@ -1,14 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KPOST Security Awareness Training System — Admin Console</title>
-  <link rel="icon" type="image/jpeg" href="kpost.jpg.jpeg" />
+  <link rel="icon" type="image/jpeg" href="kpost-logo.jpeg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap](https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap)" rel="stylesheet" />
   <link rel="stylesheet" href="Awarnessprogram.css" />
   <script>
     window.KPOST_API_BASE_URL = 'https://internal-api-pilot-417010098988.us-east1.run.app';
@@ -16,31 +17,24 @@
   </script>
 </head>
 <body>
-  <!-- ========================================================================
-       TOP CORPORATE HEADER
-       ======================================================================== -->
   <header class="topbar">
     <div class="brand">
       <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Toggle navigation" data-i18n-aria-label="topbar.toggleNav">
         ☰
       </button>
       <div class="brand-logo">
-        <img src="kpost.jpg.jpeg" alt="KPOST Logo" class="brand-logo-img" />
+        <img src="/kpost.jpg.jpeg" alt="KPOST Logo" class="brand-logo-img" />
       </div>
       <div>
         <div class="brand-title">
           <span data-i18n="topbar.brandTitle">KPOST Security Awareness Admin</span>
-          <span class="pill-api" dir="ltr"><span class="dot-live"></span><span data-i18n="topbar.apiMode">REST API MODE</span></span>
+       
         </div>
         <div class="brand-sub" data-i18n="topbar.brandSub">Information Security Governance &amp; Compliance Console</div>
       </div>
     </div>
 
     <div class="topbar-right">
-      <div class="db-guard-chip">
-        <span style="color:#fbbf24;">●</span>
-        <span class="mono" data-i18n="topbar.dbGuard">Zero Direct MySQL • API Gateway Only</span>
-      </div>
       <div class="lang-switcher" role="group" aria-label="Language switcher" data-i18n-aria-label="lang.switcherLabel">
         <svg class="lang-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/>
@@ -63,11 +57,7 @@
     </div>
   </header>
 
-  <!-- ========================================================================
-       MAIN APPLICATION SHELL
-       ======================================================================== -->
   <div class="app-shell">
-    <!-- LEFT SIDEBAR -->
     <aside class="sidebar" id="sidebar-nav">
       <div class="nav-section">
         <div class="nav-label" data-i18n="nav.adminScreens">Administration Screens</div>
@@ -75,21 +65,21 @@
           <span class="nav-btn-left">
             <span data-i18n="nav.programs">1. Awareness Programs</span>
           </span>
-          <span class="nav-count" id="nav-count-programs">3</span>
+          <span class="nav-count" id="nav-count-programs">0</span>
         </button>
 
         <button type="button" class="nav-btn" data-tab="questions">
           <span class="nav-btn-left">
             <span data-i18n="nav.questions">2. Question &amp; Option Bank</span>
           </span>
-          <span class="nav-count" id="nav-count-questions">2</span>
+          <span class="nav-count" id="nav-count-questions">0</span>
         </button>
 
         <button type="button" class="nav-btn" data-tab="assignments">
           <span class="nav-btn-left">
             <span data-i18n="nav.assignments">3. User Assignments</span>
           </span>
-          <span class="nav-count" id="nav-count-assignments">2</span>
+          <span class="nav-count" id="nav-count-assignments">0</span>
         </button>
 
         <div class="nav-label" style="margin-top:12px;border-top:1px solid #334155;padding-top:12px;" data-i18n="nav.archSpecs">
@@ -110,11 +100,8 @@
       </div>
     </aside>
 
-    <!-- MAIN CONTENT WORKSPACE -->
     <main class="workspace">
-      <!-- ====================================================================
-           SCREEN 1: AWARENESS PROGRAM MANAGEMENT (`awareness_program`)
-           ==================================================================== -->
+      <!-- SCREEN 1: AWARENESS PROGRAM MANAGEMENT -->
       <section class="screen-panel active" id="screen-programs">
         <div class="card page-header">
           <div>
@@ -131,7 +118,6 @@
           </button>
         </div>
 
-        <!-- Filters -->
         <div class="card filter-bar">
           <div class="search-box">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -163,7 +149,6 @@
           </div>
         </div>
 
-        <!-- Program Data Grid -->
         <div class="card table-wrap">
           <table>
             <thead>
@@ -182,9 +167,7 @@
         </div>
       </section>
 
-      <!-- ====================================================================
-           SCREEN 2: AWARENESS QUESTION & OPTION MANAGEMENT
-           ==================================================================== -->
+      <!-- SCREEN 2: AWARENESS QUESTION & OPTION MANAGEMENT -->
       <section class="screen-panel" id="screen-questions">
         <div class="card page-header">
           <div>
@@ -208,7 +191,6 @@
         </div>
 
         <div class="split-grid">
-          <!-- Left: Question List -->
           <div class="card" style="overflow:hidden;">
             <div style="padding:11px 14px;background:var(--bg-subtle);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
               <div>
@@ -224,7 +206,6 @@
             <div id="questions-list-container" style="max-height:560px;overflow-y:auto;"></div>
           </div>
 
-          <!-- Right: Unified Question + Option Editor -->
           <div style="display:flex;flex-direction:column;gap:14px;">
             <div class="card" style="overflow:hidden;">
               <div style="padding:11px 16px;background:var(--navy-900);color:#ffffff;display:flex;justify-content:space-between;align-items:center;">
@@ -264,14 +245,13 @@
                   <textarea id="q-text" rows="3" placeholder="Enter the security awareness question prompt..." data-i18n-placeholder="s2.qPromptPlaceholder"></textarea>
                 </div>
 
-                <!-- Dynamic Answer Options (`awareness_question_option`) -->
                 <div class="sub-box">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                     <div>
                       <div style="font-size:12px;font-weight:700;color:var(--navy-900);" data-i18n-html="s2.optionsHeading">
                         Answer Options (<code>awareness_question_option</code>)
                       </div>
-                      <div style="font-size:11px;color:var(--text-muted);" data-i18n-html="s2.optionsSub">
+                      <div style="font-size:11px;color:var(--text-muted);" id="q-options-sub" data-i18n-html="s2.optionsSub">
                         Select the radio button for the <strong>single</strong> correct option (<code>is_correct = 1</code>).
                       </div>
                     </div>
@@ -284,7 +264,7 @@
                 </div>
 
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
-                  <span style="font-size:11px;color:var(--text-muted);" data-i18n-html="s2.seqHint">
+                  <span style="font-size:11px;color:var(--text-muted);" id="q-seq-hint" data-i18n-html="s2.seqHint">
                     Atomic Endpoint: <code>POST /awareness-question/with-options</code> persists question &amp; options together.
                   </span>
                   <div style="display:flex;gap:8px;">
@@ -295,7 +275,6 @@
               </form>
             </div>
 
-            <!-- Execution Trace Console -->
             <div class="trace-console" id="q-trace-console" style="display:none;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span style="font-size:12px;font-weight:700;color:#34d399;" data-i18n="s2.traceTitle">
@@ -311,9 +290,7 @@
         </div>
       </section>
 
-      <!-- ====================================================================
-           SCREEN 3: AWARENESS ASSIGNMENT MANAGEMENT (`awareness_assignment`)
-           ==================================================================== -->
+      <!-- SCREEN 3: AWARENESS ASSIGNMENT MANAGEMENT -->
       <section class="screen-panel" id="screen-assignments">
         <div class="card page-header">
           <div>
@@ -369,9 +346,7 @@
         </div>
       </section>
 
-      <!-- ====================================================================
-           SCREEN 4: API CONTRACTS & IMPLEMENTATION GUIDE
-           ==================================================================== -->
+      <!-- SCREEN 4: API CONTRACTS & IMPLEMENTATION GUIDE -->
       <section class="screen-panel" id="screen-specs">
         <div class="card page-header">
           <div>
@@ -516,9 +491,7 @@
     </main>
   </div>
 
-  <!-- ========================================================================
-       OVERLAY 1: PROGRAM CREATE / EDIT / VIEW SLIDE-OVER DRAWER
-       ======================================================================== -->
+  <!-- OVERLAY 1: PROGRAM CREATE / EDIT / VIEW SLIDE-OVER DRAWER -->
   <div class="backdrop" id="program-drawer-backdrop">
     <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
       <div class="overlay-header">
@@ -547,7 +520,6 @@
       </div>
 
       <div class="overlay-body">
-        <!-- Form View -->
         <form id="program-form" style="display:flex;flex-direction:column;gap:12px;">
           <div class="form-grid-4">
             <div class="field-group">
@@ -594,7 +566,6 @@
             <textarea id="p-desc" rows="2" placeholder="Describe training objectives and target employee audience..." data-i18n-placeholder="drawer.descPlaceholder"></textarea>
           </div>
 
-          <!-- GCS PPT/PPTX Upload -->
           <div class="sub-box">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span class="field-label" data-i18n-html="drawer.gcsLabel">Google Cloud Storage Deck Upload (<code>.ppt</code> / <code>.pptx</code>) <span class="req">*</span></span>
@@ -609,6 +580,10 @@
               <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" data-i18n="drawer.dropSub">
                 Computes SHA-256 digest in browser and uploads with program via multipart/form-data (max 100MB)
               </div>
+            </div>
+
+            <div id="ppt-edit-readonly-note" style="display:none;font-size:11px;color:var(--text-muted);background:#fff;border:1px solid var(--border);padding:8px 10px;border-radius:var(--radius-sm);">
+              PPT deck replacement is disabled on <code>PATCH /awareness-programs/{id}</code>. To publish a new presentation deck, create a new program version.
             </div>
 
             <div id="ppt-upload-progress" style="display:none;flex-direction:column;gap:4px;">
@@ -637,7 +612,6 @@
             </div>
           </div>
 
-          <!-- Assessment & Quiz Rules -->
           <div class="sub-box" style="background:#ffffff;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
               <div>
@@ -666,7 +640,6 @@
             </div>
           </div>
 
-          <!-- Acknowledgement & SLA -->
           <div class="form-grid-2">
             <div class="sub-box" style="padding:9px 10px;">
               <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:11.5px;cursor:pointer;">
@@ -683,7 +656,6 @@
             </div>
           </div>
 
-          <!-- Effective From & Effective To -->
           <div class="form-grid-2">
             <div class="field-group">
               <label class="field-label" for="p-effective" data-i18n-html="drawer.effectiveLabel">Effective From <span class="req">*</span></label>
@@ -699,7 +671,6 @@
           </div>
         </form>
 
-        <!-- JSON Preview Tab -->
         <div id="program-json-view" style="display:none;flex-direction:column;gap:10px;">
           <div style="padding:10px 12px;background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--radius-md);font-size:11.5px;color:var(--navy-900);" data-i18n-html="drawer.jsonCheck">
             <strong>API Payload Check:</strong> Verify that <code>passing_score</code> and <code>max_attempts</code> serialize as <code>null</code> whenever <code>requires_quiz === 0</code>.
@@ -715,9 +686,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       OVERLAY 2: CREATE ASSIGNMENT MODAL (`awareness_assignment`)
-       ======================================================================== -->
+  <!-- OVERLAY 2: CREATE ASSIGNMENT MODAL -->
   <div class="backdrop center" id="assign-create-backdrop">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="assign-create-title">
       <div class="overlay-header">
@@ -781,9 +750,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       OVERLAY 3: VIEW / EDIT (EXEMPT) ASSIGNMENT MODAL
-       ======================================================================== -->
+  <!-- OVERLAY 3: VIEW / EDIT (EXEMPT) ASSIGNMENT MODAL -->
   <div class="backdrop center" id="assign-edit-backdrop">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="assign-edit-title">
       <div class="overlay-header">
@@ -820,7 +787,6 @@
           </div>
         </div>
 
-        <!-- System-Controlled Read-Only Telemetry & Audit Fields -->
         <div style="display:flex;flex-direction:column;gap:6px;">
           <div style="font-size:11px;font-weight:700;color:var(--navy-800);" data-i18n="ae.auditHeading">
             🔒 System-Controlled Audit &amp; Telemetry Fields (Read-Only)
@@ -845,7 +811,6 @@
           </div>
         </div>
 
-        <!-- Editable Assignment Reason -->
         <div class="field-group">
           <label class="field-label" for="ae-reason-select" data-i18n="ac.reasonLabel">Assignment Reason</label>
           <select id="ae-reason-select">
@@ -857,7 +822,6 @@
           </select>
         </div>
 
-        <!-- Status Control (COMPLETED explicitly disabled) -->
         <div class="field-group">
           <label class="field-label" for="ae-status-select" data-i18n="ae.statusLabel">Assignment Status</label>
           <select id="ae-status-select">
@@ -890,7 +854,6 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div class="toast-stack" id="toast-stack"></div>
 
   <script src="Awarnessprogram.js"></script>
