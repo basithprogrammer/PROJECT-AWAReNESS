@@ -1,50 +1,39 @@
-//modified
 (function () {
   'use strict';
 
-  const API_ORIGIN = window.KPOST_API_BASE_URL || 'https://internal-api-pilot-417010098988.us-east1.run.app';
+  const API_ORIGIN = 'https://internal-api-pilot-417010098988.us-east1.run.app';
   const LOGIN_ENDPOINT = `${API_ORIGIN}/api/Internal/Account/login`;
   const ADMIN_HOME_URL = 'Awarnessprogram.html';
   const LANG_STORAGE_KEY = 'kpost_awareness_lang';
 
   let currentLang = 'en';
-  
+
   const I18N = {
     en: {
-      'doc.title': 'KPOST Security Awareness — Admin Sign In',
-      'login.brandTitle': 'KPOST Security Portal',
-      'login.brandSub': 'Awareness Administration Console',
-      'login.civilIdLabel': 'Civil ID',
-      'login.civilIdPlaceholder': 'Enter your Civil ID',
-      'login.passLabel': 'Password',
-      'login.showPass': 'Show',
-      'login.hidePass': 'Hide',
-      'login.rememberMe': 'Keep me signed in',
-      'login.submitBtn': 'Sign In to Admin Console',
-      'login.signingIn': 'Authenticating...',
-      'login.footerNote': 'Authorized Information Security Personnel Only • KPOST Internal',
-      'err.civilIdReq': 'Civil ID or username is required.',
+      'doc.title': 'KPOST — Login',
+      'login.title': 'LOGIN',
+      'login.civilIdPlaceholder': 'Civil ID',
+      'login.passPlaceholder': 'Enter Your Password',
+      'login.rememberMe': 'Remember Me',
+      'login.submitBtn': 'LOGIN',
+      'login.signingIn': 'AUTHENTICATING...',
+      'err.civilIdReq': 'Civil ID is required.',
       'err.passReq': 'Password is required.',
-      'err.invalidCreds': 'Invalid Civil ID or password. Please verify your credentials.',
-      'err.network': 'Unable to reach authentication server. Please check your network connection.'
+      'err.invalidCreds': 'Invalid Civil ID or password.',
+      'err.network': 'Unable to reach server. Please check your connection.'
     },
     ar: {
-      'doc.title': 'بوابة التوعية الأمنية KPOST — تسجيل الدخول',
-      'login.brandTitle': 'بوابة الأمان KPOST',
-      'login.brandSub': 'لوحة إدارة التوعية الأمنية',
-      'login.civilIdLabel': 'الرقم المدني / اسم المستخدم',
-      'login.civilIdPlaceholder': 'أدخل الرقم المدني الخاص بك',
-      'login.passLabel': 'كلمة المرور',
-      'login.showPass': 'إظهار',
-      'login.hidePass': 'إخفاء',
-      'login.rememberMe': 'البقاء قيد تسجيل الدخول',
-      'login.submitBtn': 'تسجيل الدخول إلى وحدة تحكم المسؤول',
-      'login.signingIn': 'جارٍ التحقق من الهوية...',
-      'login.footerNote': 'للموظفين المصرح لهم في أمن المعلومات فقط • KPOST الداخلي',
-      'err.civilIdReq': 'الرقم المدني أو اسم المستخدم مطلوب.',
+      'doc.title': 'KPOST — تسجيل الدخول',
+      'login.title': 'تسجيل الدخول',
+      'login.civilIdPlaceholder': 'الرقم المدني',
+      'login.passPlaceholder': 'أدخل كلمة المرور',
+      'login.rememberMe': 'تذكرني',
+      'login.submitBtn': 'دخول',
+      'login.signingIn': 'جارٍ التحقق...',
+      'err.civilIdReq': 'الرقم المدني مطلوب.',
       'err.passReq': 'كلمة المرور مطلوبة.',
-      'err.invalidCreds': 'الرقم المدني أو كلمة المرور غير صحيحة. يرجى التحقق والمحاولة مرة أخرى.',
-      'err.network': 'تعذر الاتصال بخادم المصادقة. يرجى التحقق من اتصال الشبكة.'
+      'err.invalidCreds': 'الرقم المدني أو كلمة المرور غير صحيحة.',
+      'err.network': 'تعذر الاتصال بالخادم. يرجى التحقق من الشبكة.'
     }
   };
 
@@ -74,12 +63,6 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
       el.placeholder = t(el.dataset.i18nPlaceholder);
     });
-
-    const passInput = document.getElementById('login-password');
-    const toggleBtn = document.getElementById('btn-toggle-pass');
-    if (passInput && toggleBtn) {
-      toggleBtn.textContent = passInput.type === 'password' ? t('login.showPass') : t('login.hidePass');
-    }
   }
 
   function clearStoredTokens() {
@@ -202,7 +185,7 @@
   togglePassBtn.addEventListener('click', () => {
     const isHidden = passwordInput.type === 'password';
     passwordInput.type = isHidden ? 'text' : 'password';
-    togglePassBtn.textContent = isHidden ? t('login.hidePass') : t('login.showPass');
+    togglePassBtn.style.opacity = isHidden ? '0.65' : '1';
   });
 
   document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
@@ -234,25 +217,20 @@
     submitBtn.textContent = t('login.signingIn');
 
     try {
-      const requestBody = {
-        userName: civilId,
-        civilId: civilId,
-        password: password
-      };
-
       const response = await fetch(LOGIN_ENDPOINT, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(requestBody)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userName: civilId,
+          civilId: civilId,
+          password: password
+        })
       });
 
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        const serverMsg = data?.message || data?.title || data?.error || t('err.invalidCreds');
-        alertBox.textContent = serverMsg;
+        alertBox.textContent = data?.message || data?.title || data?.error || t('err.invalidCreds');
         alertBox.style.display = 'block';
         return;
       }
