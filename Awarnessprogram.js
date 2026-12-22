@@ -1,11 +1,31 @@
-//modified
 (function () {
   'use strict';
 
-  const CURRENT_ADMIN = {
-    email: 'sec_admin@kpost.internal',
-    role: 'SEC_AWARENESS_ADMIN'
-  };
+  function resolveCurrentAdmin() {
+    try {
+      const civilId =
+        sessionStorage.getItem('kpost_user_civilid') ||
+        localStorage.getItem('kpost_user_civilid') ||
+        '';
+      const email =
+        sessionStorage.getItem('kpost_user_email') ||
+        localStorage.getItem('kpost_user_email') ||
+        '';
+      return {
+        email: email || civilId || 'ADMIN',
+        civilId: civilId || '',
+        role: 'SEC_AWARENESS_ADMIN'
+      };
+    } catch (_) {
+      return {
+        email: 'ADMIN',
+        civilId: '',
+        role: 'SEC_AWARENESS_ADMIN'
+      };
+    }
+  }
+
+  const CURRENT_ADMIN = resolveCurrentAdmin();
 
   // ======================================================================
   // 1A. API ENDPOINTS, AUTH TOKEN & SESSION GUARD
@@ -15,25 +35,20 @@
   const LOGIN_PAGE_URL = 'Login.html';
   const REQUIRE_LOGIN_REDIRECT = true;
 
-  // Program Endpoints (1.1 - 1.5)
   const PROGRAMS_API = `${API_ORIGIN}/awareness-programs`;
   const CREATE_PROGRAM_WITH_PPT_API = `${API_ORIGIN}/awareness-programs/create-with-ppt`;
 
-  // Question Endpoints (2.1 - 2.7)
   const QUESTIONS_API = `${API_ORIGIN}/awareness-question`;
   const QUESTION_WITH_OPTIONS_API = `${API_ORIGIN}/awareness-question/with-options`;
   const ALL_QUESTIONS_WITH_OPTIONS_API = `${API_ORIGIN}/awareness-question/with-options/Get-All`;
 
-  // Assignment Endpoints (3.1 - 3.6)
   const ASSIGNMENTS_API = `${API_ORIGIN}/awareness-assignment`;
-
-  // Employee Lookup Endpoint (Section 4: Accounts / GetUsers)
   const GET_USERS_API = `${API_ORIGIN}${EMPLOYEE_LOOKUP_PATH}`;
 
   function isValidToken(val) {
     if (typeof val !== 'string') return false;
     const cleaned = val.trim();
-    return Boolean(cleaned && cleaned !== 'undefined' && cleaned !== 'null');
+    return Boolean(cleaned && cleaned !== 'undefined' && cleaned !== 'null' && cleaned !== 'COOKIE_SESSION');
   }
 
   function resolveToken() {
@@ -42,14 +57,14 @@
       const keys = ['accessToken', 'kpost_token', 'token', 'jwt'];
       keys.forEach((k) => {
         const lsVal = localStorage.getItem(k);
-        if (lsVal === 'undefined' || lsVal === 'null') {
+        if (lsVal === 'undefined' || lsVal === 'null' || lsVal === 'COOKIE_SESSION') {
           localStorage.removeItem(k);
         } else if (lsVal) {
           candidates.push(lsVal);
         }
 
         const ssVal = sessionStorage.getItem(k);
-        if (ssVal === 'undefined' || ssVal === 'null') {
+        if (ssVal === 'undefined' || ssVal === 'null' || ssVal === 'COOKIE_SESSION') {
           sessionStorage.removeItem(k);
         } else if (ssVal) {
           candidates.push(ssVal);
@@ -79,7 +94,7 @@
     const headers = {};
     if (isJson) headers['Content-Type'] = 'application/json';
     const token = resolveToken();
-    if (token && token !== 'COOKIE_SESSION') {
+    if (token) {
       headers['Authorization'] = token.toLowerCase().startsWith('bearer ') ? token : `Bearer ${token}`;
     }
     return headers;
@@ -95,12 +110,12 @@
         });
         if (response.status === 401 && REQUIRE_LOGIN_REDIRECT) {
           clearSessionAndRedirect();
-          throw new Error('HTTP 401 Unauthorized');
+          throw new Error('Unauthorized');
         }
         return response;
       } catch (err) {
         lastError = err;
-        if (String(err?.message || '').includes('401')) throw err;
+        if (String(err?.message || '').includes('Unauthorized')) throw err;
         if (attempt < retries) {
           await new Promise((res) => setTimeout(res, 300));
         }
@@ -129,22 +144,18 @@
       'lang.switcherLabel': 'Language switcher',
       'topbar.toggleNav': 'Toggle navigation',
       'topbar.brandTitle': 'KPOST Security Awareness Admin',
-      'topbar.brandSub': 'Information Security Governance & Compliance Console',     
+      'topbar.brandSub': 'Information Security Governance & Compliance Console',
       'topbar.logout': 'Sign Out',
       'nav.adminScreens': 'Administration Screens',
       'nav.programs': '1. Awareness Programs',
       'nav.questions': '2. Question & Option Bank',
       'nav.assignments': '3. User Assignments',
-      'nav.archSpecs': 'Architecture & Specs',
-      'nav.specs': '4. API Contracts & Guide',
-      'sidebar.securityTitle': '🔒 Security Boundary',
-      'sidebar.securityDesc': 'Browser never connects directly to MySQL. Employee lookups query read-only <code style="color:#93c5fd;">Accounts / GetUsers</code> API proxy and store integer <code style="color:#93c5fd;">employeeId</code> only.',
       'common.actions': 'Actions',
       'common.close': 'Close',
       'common.cancel': 'Cancel',
       'common.cancelEdit': 'Cancel Edit',
-      'common.yes': 'Yes (1)',
-      'common.no': 'No (0)',
+      'common.yes': 'Yes',
+      'common.no': 'No',
       'common.unknown': 'Unknown',
       'status.ACTIVE': 'ACTIVE',
       'status.DRAFT': 'DRAFT',
@@ -176,16 +187,16 @@
       'qtype.tfTrue': 'True',
       'qtype.tfFalse': 'False',
       's1.title': 'Awareness Program Management',
-      's1.desc': 'Manage training curricula, upload PPT/PPTX decks to Google Cloud Storage with client-side SHA-256 verification, and configure quiz/acknowledgement thresholds.',
+      's1.desc': 'Manage training curricula, upload presentation decks, and configure quiz and acknowledgement settings.',
       's1.btnNew': '+ New Awareness Program',
-      's1.searchPlaceholder': 'Search by title, version, or PPT filename...',
+      's1.searchPlaceholder': 'Search by title, version, or presentation file...',
       's1.filterStatusAria': 'Filter by status',
       's1.filterTypeAria': 'Filter by training type',
       's1.allStatuses': 'All Statuses',
       's1.allTypes': 'All Training Types',
-      's1.colTitle': 'ID / Program Title',
+      's1.colTitle': 'Program Title',
       's1.colType': 'Training Type',
-      's1.colDeck': 'GCS Deck & SHA-256',
+      's1.colDeck': 'Presentation File',
       's1.colQuiz': 'Quiz & Acknowledgement',
       's1.colSchedule': 'Schedule & SLA',
       's1.colStatus': 'Status',
@@ -197,36 +208,34 @@
       's1.fromLabel': 'From:',
       's1.toLabel': 'To:',
       's1.dueSlaDays': 'Due SLA: {days} days',
-      's1.viewTitle': 'View Program & Payload',
+      's1.viewTitle': 'View Program',
       's1.editTitle': 'Edit Program',
       's1.delTitle': 'Delete Program',
-      's1.confirmDelete': 'Delete awareness program #{id} ("{title}")? Note: Related assignments or questions may block deletion.',
+      's1.confirmDelete': 'Delete awareness program "{title}"? Related assignments or questions may block deletion.',
       's1.toastDeletedTitle': 'Program Deleted',
       's1.toastDeletedMsg': 'Deleted awareness program #{id}.',
       's1.toastDeleteBlockedTitle': 'Deletion Blocked',
       's1.toastDeleteBlockedMsg': 'Cannot delete program #{id}: related questions or assignments exist.',
       's2.title': 'Question & Answer Option Management',
-      's2.desc': 'Unified authoring screen: select a program, manage question items on the left, and configure single-correct options on the right.',
+      's2.desc': 'Select a program, manage question items on the left, and configure answer options on the right.',
       's2.targetProgram': 'Target Program:',
-      's2.noQuizWarning': '<strong>Warning:</strong> Selected program has <code>requires_quiz = 0</code>. Questions saved here remain stored, but learners will skip assessment until <code>requires_quiz = 1</code> is enabled on Screen 1.',
+      's2.allPrograms': 'All Programs',
+      's2.activeLabel': 'Active Question (Visible in employee quiz)',
+      's2.inactiveBadge': 'INACTIVE',
+      's2.noQuizWarning': '<strong>Warning:</strong> Selected program does not have quizzes enabled. Learners will skip assessment until quizzes are enabled for this program.',
       's2.btnNewQ': '+ New Question',
       's2.qTypeLabel': 'Question Type <span class="req">*</span>',
-      's2.multipleDisabled': 'MULTIPLE choice is disabled in v1',
+      's2.multipleDisabled': 'Multiple choice is currently disabled',
       's2.points': 'Points',
       's2.order': 'Order',
-      's2.qPromptLabel': 'Question Prompt (<code>question_text</code>) <span class="req">*</span>',
+      's2.qPromptLabel': 'Question Prompt <span class="req">*</span>',
       's2.qPromptPlaceholder': 'Enter the security awareness question prompt...',
-      's2.optionsHeading': 'Answer Options (<code>awareness_question_option</code>)',
-      's2.optionsSub': 'Select the radio button for the <strong>single</strong> correct option (<code>is_correct = 1</code>).',
-      's2.optionsEditLocked': 'Options are read-only during <code>PATCH /awareness-question/{id}</code>. To modify options, delete and recreate the question.',
+      's2.optionsHeading': 'Answer Options',
+      's2.optionsSub': 'Select the radio button for the <strong>single</strong> correct option (max 4 options for SINGLE).',
+      's2.optionsEditLocked': 'Options cannot be modified while editing an existing question. To change options, delete and recreate the question.',
       's2.btnAddOpt': '+ Add Option',
-      's2.seqHint': 'Atomic Endpoint: <code>POST /awareness-question/with-options</code> persists question &amp; options together.',
-      's2.seqHintEdit': 'Patch Endpoint: <code>PATCH /awareness-question/{id}</code> updates question text and metadata only.',
-      's2.traceTitle': '▶ REST Persistence Trace',
-      's2.clearLog': 'Clear Log',
       's2.listHeading': 'Program Questions ({count})',
-      's2.listSub': 'awareness_id = {id}',
-      's2.editorTargetId': 'submits awarenessId: {id}',
+      's2.allListHeading': 'All Questions ({count})',
       's2.editorCreateTitle': 'Create New Question & Answer Options',
       's2.editorEditTitle': 'Editing Question #{id}',
       's2.btnSaveNew': 'Save Question & Options',
@@ -238,68 +247,48 @@
       's2.delBtnTitle': 'Delete Question',
       's2.optRadioTitle': 'Mark as single correct answer',
       's2.optPlaceholder': 'Answer option {num} text...',
-      's2.optCorrectBadge': 'CORRECT (1)',
+      's2.optCorrectBadge': 'CORRECT',
       's2.optDelTitle': 'Remove option',
-      's2.errPromptReq': 'Question prompt (question_text) is required.',
+      's2.errSelectProgram': 'Please select a specific target program before creating a new question.',
+      's2.errPromptReq': 'Question prompt is required.',
       's2.errOptionsReq': 'At least 2 non-empty answer options are required.',
-      's2.errCorrectReq': 'Validation Failed: Exactly one option must be marked correct (is_correct = 1).',
-      's2.traceStep1': 'STEP 1: Persist awareness_question ({code})',
-      's2.traceStep1Sub': '↳ Returned questionId: {id}',
-      's2.traceStep2': 'STEP 2: Bound awareness_question_option',
-      's2.traceStep2Sub': '↳ Saved {count} options bound to questionId={id}',
+      's2.errMaxOptions': 'SINGLE questions support a maximum of 4 answer options.',
+      's2.errCorrectReq': 'Please mark exactly one option as correct.',
       's2.toastSavedTitle': 'Question & Options Saved',
-      's2.toastSavedMsg': 'Created questionId={id} with {count} options.',
+      's2.toastSavedMsg': 'Question saved with {count} options.',
       's2.toastUpdatedTitle': 'Question Updated',
-      's2.toastUpdatedMsg': 'Updated questionId={id}.',
+      's2.toastUpdatedMsg': 'Updated question #{id}.',
       's2.toastDeletedTitle': 'Question Deleted',
-      's2.toastDeletedMsg': 'Removed questionId={id} and its options.',
+      's2.toastDeletedMsg': 'Removed question #{id} and its options.',
       's3.title': 'Awareness Assignment Management',
-      's3.desc': 'Assign programs to employees from <code>it_db.users</code> (persisting <code>employeeId</code> / <code>user_id</code> only). Manage exemptions while enforcing system-controlled completion states.',
+      's3.desc': 'Assign training programs to employees and manage exemptions.',
+      's3.btnExport': '⬇ Export CSV',
       's3.btnAssign': '+ Assign Training',
-      's3.searchPlaceholder': 'Search employee name, Civil ID, department, or employeeId...',
+      's3.searchPlaceholder': 'Search employee name, Civil ID, or department...',
       's3.filterProgramAria': 'Filter by program',
       's3.filterStatusAria': 'Filter by assignment status',
-      's3.colId': 'Assign ID',
-      's3.colEmployee': 'Employee (<code>user_id</code> FK)',
+      's3.colId': 'ID',
+      's3.colEmployee': 'Employee',
       's3.colProgram': 'Awareness Program',
       's3.colReason': 'Reason',
       's3.colDue': 'Due Date',
       's3.colStatus': 'Status',
-      's3.colTimestamps': 'System Timestamps',
+      's3.colTimestamps': 'Activity',
       's3.allPrograms': 'All Programs',
       's3.empty': 'No assignments found.',
       's3.viewedLabel': 'Viewed:',
       's3.doneLabel': 'Done:',
-      's3.viewTitle': 'View Assignment Audit',
+      's3.viewTitle': 'View Assignment',
       's3.editTitle': 'Edit / Manage Exemption',
       's3.delTitle': 'Delete Assignment',
       's3.confirmDelete': 'Delete assignment #{id}? Confirm retention requirements before removing completed training history.',
       's3.toastDeletedTitle': 'Assignment Deleted',
       's3.toastDeletedMsg': 'Deleted assignment #{id}.',
-      's4.title': 'REST API Contracts & Architecture Implementation Guide',
-      's4.tag': '18 Documented Endpoints',
-      's4.desc': 'Standard request/response models, multipart PPT upload flow, and MySQL database isolation rules.',
-      's4.c1Title': '1. Zero Direct MySQL Access',
-      's4.c1Desc': 'The browser communicates strictly via authenticated HTTPS REST endpoints. Cross-database employee lookup queries read-only <code>Accounts / GetUsers</code> and persists integer <code>employeeId</code> foreign keys only in <code>awareness_assignment</code>.',
-      's4.c2Title': '2. Multipart PPT Upload & SHA-256 Flow',
-      's4.c2Desc': 'Client computes SHA-256 via <code>crypto.subtle.digest(\'SHA-256\', buf)</code> and submits program fields + file via <code>POST /awareness-programs/create-with-ppt</code> (<code>multipart/form-data</code>).',
-      's4.c3Title': '3. Server-Enforced State Invariants',
-      's4.c3Desc': 'Backend rejects manual <code>COMPLETED</code> updates, sets <code>passing_score=NULL</code> and <code>max_attempts=NULL</code> when <code>requires_quiz=0</code>, and records exemptions via <code>PATCH /awareness-assignment/{id}/exempt</code>.',
-      's4.colMethod': 'HTTP Method',
-      's4.colEndpoint': 'Endpoint',
-      's4.colTable': 'Target Table',
-      's4.colRules': 'Validation & Execution Rules',
-      's4.rule1': 'Creates program + uploads PPT via <code>POST /awareness-programs/create-with-ppt</code>; lists, updates via <code>PATCH</code>, or deletes via <code>DELETE</code>.',
-      's4.rule2': 'Creates question + options atomically (<code>SINGLE</code> or <code>TRUE_FALSE</code>; <code>SUM(isCorrect) === 1</code>). Restrict <code>isCorrect</code> to admins.',
-      's4.rule3': 'Retrieves basic question headers or updates <code>questionText</code> via <code>PATCH /awareness-question/{id}</code>.',
-      's4.rule4': 'Returns <code>employeeId</code>, <code>employeeName</code>, and <code>civilId</code> for employee lookup.',
-      's4.rule5': 'Initializes <code>PENDING</code>; supports <code>PATCH /{id}/exempt</code> with mandatory <code>reason</code>; blocks manual <code>COMPLETED</code>.',
-      's4.copyBtn': 'Copy JSON Models',
-      's4.toastCopiedTitle': 'Copied to Clipboard',
-      's4.toastCopiedMsg': 'JSON request/response models copied.',
+      's3.toastExportEmptyTitle': 'Nothing to Export',
+      's3.toastExportEmptyMsg': 'There are no assignments matching the current filters.',
+      's3.toastExportDoneTitle': 'Export Complete',
+      's3.toastExportDoneMsg': 'Exported {count} assignment(s) to CSV.',
       'drawer.switchEdit': 'Switch to Edit',
-      'drawer.tabForm': 'Program Configuration Form',
-      'drawer.tabJson': 'REST JSON Payload Preview',
       'drawer.titleLabel': 'Program Title <span class="req">*</span>',
       'drawer.titlePlaceholder': 'e.g., Annual Phishing & Social Engineering Defense',
       'drawer.versionLabel': 'Version No <span class="req">*</span>',
@@ -307,32 +296,26 @@
       'drawer.statusLabel': 'Status',
       'drawer.descLabel': 'Description',
       'drawer.descPlaceholder': 'Describe training objectives and target employee audience...',
-      'drawer.gcsLabel': 'Google Cloud Storage Deck Upload (<code>.ppt</code> / <code>.pptx</code>) <span class="req">*</span>',
-      'drawer.autoSha': 'Auto WebCrypto SHA-256',
-      'drawer.dropTitle': 'Click to select a <code style="color:var(--blue-700);">.ppt</code> or <code style="color:var(--blue-700);">.pptx</code> presentation file',
-      'drawer.dropSub': 'Computes SHA-256 digest in browser and uploads with program via multipart/form-data (max 100MB)',
-      'drawer.quizRulesTitle': 'Assessment & Quiz Rules',
-      'drawer.quizRulesSub': 'When <code>requires_quiz = 0</code>, passing score &amp; max attempts are strictly disabled and nulled.',
+      'drawer.gcsLabel': 'Presentation Deck Upload (<code>.ppt</code> / <code>.pptx</code>) <span class="req">*</span>',
+      'drawer.dropTitle': 'Click to select a .ppt or .pptx presentation file',
+      'drawer.dropSub': 'Supported formats: .ppt, .pptx (max 100MB)',
+      'drawer.editPptReadonly': 'Deck replacement is disabled when editing an existing program.',
       'drawer.passingScore': 'Passing Score (%)',
       'drawer.maxAttempts': 'Max Attempts (Default 3)',
-      'drawer.ackSub': 'Digital policy sign-off',
       'drawer.effectiveLabel': 'Effective From <span class="req">*</span>',
       'drawer.effectiveToLabel': 'Effective To <span class="req">*</span>',
       'drawer.dueDaysLabel': 'Due Days (SLA) <span class="req">*</span>',
-      'drawer.jsonCheck': '<strong>API Payload Check:</strong> Verify that <code>passing_score</code> and <code>max_attempts</code> serialize as <code>null</code> whenever <code>requires_quiz === 0</code>.',
       'drawer.saveBtn': 'Save Awareness Program',
       'drawer.titleCreate': 'Create New Awareness Program',
       'drawer.titleEdit': 'Edit Program #{id}',
-      'drawer.titleView': 'Inspect Program #{id}',
-      'drawer.reqQuiz': 'requires_quiz ({val})',
-      'drawer.reqAck': 'Requires Ack ({val})',
-      'drawer.disabledPlaceholder': 'Disabled (requires_quiz=0)',
+      'drawer.titleView': 'Program Details #{id}',
+      'drawer.reqQuiz': 'Require Quiz',
+      'drawer.reqAck': 'Require Acknowledgement',
+      'drawer.disabledPlaceholder': 'Disabled',
       'drawer.errInvalidPpt': 'Invalid file format. Only .ppt or .pptx files are permitted.',
       'drawer.errFileTooLarge': 'File exceeds the 100MB upload limit.',
-      'drawer.stepSha': 'Computing client-side WebCrypto SHA-256 hash...',
-      'drawer.stepSignedUrl': 'Preparing multipart/form-data payload...',
-      'drawer.stepUploading': 'Uploading presentation file with program...',
-      'drawer.stepDone': 'SHA-256 Digest Computed & Ready',
+      'drawer.stepProcessing': 'Processing presentation file...',
+      'drawer.stepDone': 'Ready to upload',
       'drawer.errTitleReq': 'Program title is required.',
       'drawer.errVersionReq': 'Version number is required.',
       'drawer.errPptReq': 'A .ppt or .pptx deck must be selected for new program creation.',
@@ -341,44 +324,39 @@
       'drawer.errEffectiveReq': 'Effective start date is required.',
       'drawer.errEffectiveToReq': 'Effective end date must be on or after Effective From.',
       'drawer.errDueDaysMin': 'Due days must be ≥ 1.',
-      'drawer.toastCreatedTitle': 'Program Created (201 Created)',
-      'drawer.toastCreatedMsg': 'Created "{title}" v{version} (ID #{id}).',
-      'drawer.toastUpdatedTitle': 'Program Updated (200 OK)',
+      'drawer.toastCreatedTitle': 'Program Created',
+      'drawer.toastCreatedMsg': 'Created "{title}" v{version}.',
+      'drawer.toastUpdatedTitle': 'Program Updated',
       'drawer.toastUpdatedMsg': 'Updated "{title}" v{version}.',
       'ac.title': 'Assign Security Awareness Training',
-      'ac.programLabel': 'Awareness Program (<code>awareness_program</code>) <span class="req">*</span>',
-      'ac.empLookupLabel': 'Employee Lookup (<code>Accounts / GetUsers</code>) <span class="req">*</span>',
-      'ac.empSearchPlaceholder': 'Filter by employee name, Civil ID, department, or employeeId...',
-      'ac.piiNote': 'Persists integer <code>employeeId</code> (<code>user_id</code>) foreign key only; employee PII remains isolated in <code>it_db.users</code>.',
+      'ac.programLabel': 'Awareness Program <span class="req">*</span>',
+      'ac.empLookupLabel': 'Select Employees <span class="req">*</span>',
+      'ac.empSearchPlaceholder': 'Filter by employee name, Civil ID, or department...',
+      'ac.selectedCount': '{count} selected',
       'ac.reasonLabel': 'Assignment Reason <span class="req">*</span>',
-      'ac.initialStatus': 'Initial Status',
-      'ac.initialStatusVal': '🔒 PENDING',
       'ac.dueDate': 'Due Date',
       'ac.submitBtn': 'Create Assignment(s)',
       'ac.progSlaOpt': '{title} (v{version}) — SLA: {days}d',
-      'ac.errNoUser': 'Select at least one employee from Accounts / GetUsers.',
+      'ac.errNoUser': 'Select at least one employee.',
       'ac.errDueDate': 'Due Date must be on or after today.',
       'ac.toastCreatedTitle': 'Created {count} Assignment(s)',
-      'ac.toastCreatedMsg': 'Initialized status=PENDING and stored employeeId references only.',
+      'ac.toastCreatedMsg': 'Training assignments created successfully.',
       'ae.switchEdit': 'Edit / Exempt',
-      'ae.assignedEmp': 'Assigned Employee',
-      'ae.progReason': 'Program & Reason',
-      'ae.auditHeading': '🔒 System-Controlled Audit & Telemetry Fields (Read-Only)',
-      'ae.exemptedByLabel': 'exempted_by (system-generated):',
-      'ae.exemptedAtLabel': 'exempted_at (system-generated):',
+      'ae.firstViewedLabel': 'First Viewed:',
+      'ae.completedLabel': 'Completed:',
+      'ae.exemptedByLabel': 'Exempted By:',
+      'ae.exemptedAtLabel': 'Exempted At:',
       'ae.statusLabel': 'Assignment Status',
-      'ae.exemptedOpt': 'EXEMPTED (Requires exemption_reason)',
-      'ae.completedOpt': 'COMPLETED — Locked (Cannot be manually forced by admin)',
-      'ae.statusHint': 'Admins may grant <code>EXEMPTED</code> status with a documented reason, but cannot manually force <code>COMPLETED</code>.',
-      'ae.exemptionLabel': 'Exemption Justification (<code>exemption_reason</code>) <span class="req">*</span>',
-      'ae.exemptionPlaceholder': 'Provide policy waiver reference, executive approval ticket, or leave documentation...',
-      'ae.exemptionNote': 'Saving calls <code>PATCH /awareness-assignment/{id}/exempt</code> and stamps server <code>exempted_by</code> and UTC <code>exempted_at</code>.',
+      'ae.exemptedOpt': 'EXEMPTED (Requires justification)',
+      'ae.completedOpt': 'COMPLETED — Locked',
+      'ae.exemptionLabel': 'Exemption Justification <span class="req">*</span>',
+      'ae.exemptionPlaceholder': 'Provide policy waiver reference, approval ticket, or leave documentation...',
       'ae.saveBtn': 'Save Changes',
-      'ae.titleAudit': 'Assignment Audit #{id}',
+      'ae.titleAudit': 'Assignment Details #{id}',
       'ae.titleManage': 'Manage Assignment #{id}',
       'ae.reasonDueMeta': 'Reason: {reason} • Due: {due}',
-      'ae.errCompletedForbidden': 'Forbidden: COMPLETED status cannot be manually forced by an administrator.',
-      'ae.errExemptionReq': 'Exemption justification (exemption_reason) is required when setting status to EXEMPTED.',
+      'ae.errCompletedForbidden': 'COMPLETED status cannot be manually set by an administrator.',
+      'ae.errExemptionReq': 'Exemption justification is required when setting status to EXEMPTED.',
       'ae.toastUpdatedTitle': 'Assignment #{id} Updated',
       'ae.toastUpdatedMsg': 'Status saved as {status}.'
     },
@@ -387,24 +365,18 @@
       'lang.switcherLabel': 'مبدّل اللغة',
       'topbar.toggleNav': 'تبديل قائمة التنقل',
       'topbar.brandTitle': 'إدارة التوعية الأمنية KPOST',
-     
       'topbar.brandSub': 'وحدة تحكم حوكمة أمن المعلومات والامتثال',
-     
       'topbar.logout': 'تسجيل الخروج',
       'nav.adminScreens': 'شاشات الإدارة',
       'nav.programs': '1. برامج التوعية',
       'nav.questions': '2. بنك الأسئلة والخيارات',
       'nav.assignments': '3. تعيينات المستخدمين',
-      'nav.archSpecs': 'البنية والمواصفات',
-      'nav.specs': '4. عقود API والدليل',
-      'sidebar.securityTitle': '🔒 الحدود الأمنية',
-      'sidebar.securityDesc': 'لا يتصل المتصفح مباشرة بـ MySQL مطلقًا. تستعلم عمليات البحث عن الموظفين عبر وكيل <code style="color:#93c5fd;">Accounts / GetUsers</code> وتخزن <code style="color:#93c5fd;">employeeId</code> الرقمي فقط.',
       'common.actions': 'الإجراءات',
       'common.close': 'إغلاق',
       'common.cancel': 'إلغاء',
       'common.cancelEdit': 'إلغاء التعديل',
-      'common.yes': 'نعم (1)',
-      'common.no': 'لا (0)',
+      'common.yes': 'نعم',
+      'common.no': 'لا',
       'common.unknown': 'غير معروف',
       'status.ACTIVE': 'نشط',
       'status.DRAFT': 'مسودة',
@@ -436,16 +408,16 @@
       'qtype.tfTrue': 'صح',
       'qtype.tfFalse': 'خطأ',
       's1.title': 'إدارة برامج التوعية',
-      's1.desc': 'إدارة المناهج التدريبية، ورفع عروض PPT/PPTX إلى Google Cloud Storage مع التحقق من بصمة SHA-256 على جانب العميل، وضبط حدود الاختبار والإقرار.',
+      's1.desc': 'إدارة المناهج التدريبية ورفع العروض التقديمية وضبط إعدادات الاختبار والإقرار.',
       's1.btnNew': '+ برنامج توعية جديد',
       's1.searchPlaceholder': 'ابحث بالعنوان أو الإصدار أو اسم ملف العرض...',
       's1.filterStatusAria': 'تصفية حسب الحالة',
       's1.filterTypeAria': 'تصفية حسب نوع التدريب',
       's1.allStatuses': 'جميع الحالات',
       's1.allTypes': 'جميع أنواع التدريب',
-      's1.colTitle': 'المعرّف / عنوان البرنامج',
+      's1.colTitle': 'عنوان البرنامج',
       's1.colType': 'نوع التدريب',
-      's1.colDeck': 'ملف GCS وبصمة SHA-256',
+      's1.colDeck': 'ملف العرض',
       's1.colQuiz': 'الاختبار والإقرار',
       's1.colSchedule': 'الجدول واتفاقية SLA',
       's1.colStatus': 'الحالة',
@@ -457,36 +429,34 @@
       's1.fromLabel': 'من:',
       's1.toLabel': 'إلى:',
       's1.dueSlaDays': 'مهلة الاستحقاق: {days} يومًا',
-      's1.viewTitle': 'عرض البرنامج والحمولة',
+      's1.viewTitle': 'عرض البرنامج',
       's1.editTitle': 'تعديل البرنامج',
       's1.delTitle': 'حذف البرنامج',
-      's1.confirmDelete': 'هل تريد حذف برنامج التوعية #{id} ("{title}")؟ ملاحظة: قد تمنع التعيينات أو الأسئلة المرتبطة الحذف.',
+      's1.confirmDelete': 'هل تريد حذف برنامج التوعية "{title}"؟ قد تمنع التعيينات أو الأسئلة المرتبطة الحذف.',
       's1.toastDeletedTitle': 'تم حذف البرنامج',
       's1.toastDeletedMsg': 'تم حذف برنامج التوعية #{id}.',
       's1.toastDeleteBlockedTitle': 'تم حظر الحذف',
       's1.toastDeleteBlockedMsg': 'لا يمكن حذف البرنامج #{id} لوجود أسئلة أو تعيينات مرتبطة به.',
       's2.title': 'إدارة الأسئلة وخيارات الإجابة',
-      's2.desc': 'شاشة تأليف موحدة: اختر برنامجًا، وأدر عناصر الأسئلة على الجانب، واضبط خيارات الإجابة الصحيحة الواحدة.',
+      's2.desc': 'اختر برنامجًا، وأدر عناصر الأسئلة على الجانب، واضبط خيارات الإجابة الصحيحة.',
       's2.targetProgram': 'البرنامج المستهدف:',
-      's2.noQuizWarning': '<strong>تنبيه:</strong> البرنامج المحدد لديه <code>requires_quiz = 0</code>. ستبقى الأسئلة المحفوظة مخزنة، لكن المتدربين سيتجاوزون التقييم حتى يتم تفعيل <code>requires_quiz = 1</code> في الشاشة 1.',
+      's2.allPrograms': 'جميع البرامج',
+      's2.noQuizWarning': '<strong>تنبيه:</strong> البرنامج المحدد لا يتضمن اختبارًا. سيتجاوز المتدربون التقييم حتى يتم تفعيل الاختبار لهذا البرنامج.',
       's2.btnNewQ': '+ سؤال جديد',
       's2.qTypeLabel': 'نوع السؤال <span class="req">*</span>',
-      's2.multipleDisabled': 'الاختيار المتعدد معطّل في الإصدار 1',
+      's2.multipleDisabled': 'الاختيار المتعدد معطّل حاليًا',
       's2.points': 'النقاط',
       's2.order': 'الترتيب',
-      's2.qPromptLabel': 'نص السؤال (<code>question_text</code>) <span class="req">*</span>',
+      's2.qPromptLabel': 'نص السؤال <span class="req">*</span>',
       's2.qPromptPlaceholder': 'أدخل نص سؤال التوعية الأمنية...',
-      's2.optionsHeading': 'خيارات الإجابة (<code>awareness_question_option</code>)',
-      's2.optionsSub': 'حدد زر الاختيار للإجابة الصحيحة <strong>الوحيدة</strong> (<code>is_correct = 1</code>).',
-      's2.optionsEditLocked': 'الخيارات للقراءة فقط أثناء <code>PATCH /awareness-question/{id}</code>. لتعديل الخيارات، احذف السؤال وأعد إنشاءه.',
+      's2.optionsHeading': 'خيارات الإجابة',
+      's2.optionsSub': 'حدد زر الاختيار للإجابة الصحيحة <strong>الوحيدة</strong> (بحد أقصى 4 خيارات).',
+      's2.optionsEditLocked': 'لا يمكن تعديل الخيارات أثناء تعديل سؤال موجود. لتغيير الخيارات، احذف السؤال وأعد إنشاءه.',
       's2.btnAddOpt': '+ إضافة خيار',
-      's2.seqHint': 'نقطة نهاية موحدة: <code>POST /awareness-question/with-options</code> تحفظ السؤال والخيارات معًا.',
-      's2.seqHintEdit': 'نقطة نهاية التعديل: <code>PATCH /awareness-question/{id}</code> تحدث نص السؤال وبياناته فقط.',
-      's2.traceTitle': '▶ تتبع الحفظ عبر REST',
-      's2.clearLog': 'مسح السجل',
       's2.listHeading': 'أسئلة البرنامج ({count})',
-      's2.listSub': 'awareness_id = {id}',
-      's2.editorTargetId': 'يرسل awarenessId: {id}',
+      's2.allListHeading': 'جميع الأسئلة ({count})',
+      's2.activeLabel': 'سؤال نشط (مرئي في اختبار الموظفين)',
+      's2.inactiveBadge': 'غير نشط',
       's2.editorCreateTitle': 'إنشاء سؤال وخيارات إجابة جديدة',
       's2.editorEditTitle': 'تعديل السؤال #{id}',
       's2.btnSaveNew': 'حفظ السؤال والخيارات',
@@ -498,68 +468,48 @@
       's2.delBtnTitle': 'حذف السؤال',
       's2.optRadioTitle': 'تحديد كإجابة صحيحة وحيدة',
       's2.optPlaceholder': 'نص خيار الإجابة {num}...',
-      's2.optCorrectBadge': 'صحيح (1)',
+      's2.optCorrectBadge': 'صحيح',
       's2.optDelTitle': 'إزالة الخيار',
-      's2.errPromptReq': 'نص السؤال (question_text) مطلوب.',
+      's2.errSelectProgram': 'يرجى اختيار برنامج محدد قبل إنشاء سؤال جديد.',
+      's2.errPromptReq': 'نص السؤال مطلوب.',
       's2.errOptionsReq': 'مطلوب خيارا إجابة غير فارغين على الأقل.',
-      's2.errCorrectReq': 'فشل التحقق: يجب تحديد خيار واحد فقط كإجابة صحيحة (is_correct = 1).',
-      's2.traceStep1': 'الخطوة 1: حفظ awareness_question ({code})',
-      's2.traceStep1Sub': '↳ تم إرجاع questionId: {id}',
-      's2.traceStep2': 'الخطوة 2: ربط awareness_question_option',
-      's2.traceStep2Sub': '↳ تم حفظ {count} خيارات مرتبطة بـ questionId={id}',
+      's2.errMaxOptions': 'الأسئلة من نوع اختيار واحد تدعم بحد أقصى 4 خيارات.',
+      's2.errCorrectReq': 'يرجى تحديد خيار واحد فقط كإجابة صحيحة.',
       's2.toastSavedTitle': 'تم حفظ السؤال والخيارات',
-      's2.toastSavedMsg': 'تم إنشاء questionId={id} مع {count} خيارات.',
+      's2.toastSavedMsg': 'تم حفظ السؤال مع {count} خيارات.',
       's2.toastUpdatedTitle': 'تم تحديث السؤال',
-      's2.toastUpdatedMsg': 'تم تحديث questionId={id}.',
+      's2.toastUpdatedMsg': 'تم تحديث السؤال #{id}.',
       's2.toastDeletedTitle': 'تم حذف السؤال',
-      's2.toastDeletedMsg': 'تمت إزالة questionId={id} وخياراته.',
+      's2.toastDeletedMsg': 'تمت إزالة السؤال #{id} وخياراته.',
       's3.title': 'إدارة تعيينات التوعية',
-      's3.desc': 'تعيين البرامج للموظفين من <code>it_db.users</code> (مع حفظ <code>employeeId</code> / <code>user_id</code> فقط). إدارة الإعفاءات مع فرض حالات الإكمال التي يتحكم بها النظام.',
+      's3.desc': 'تعيين البرامج التدريبية للموظفين وإدارة الإعفاءات.',
+      's3.btnExport': '⬇ تصدير CSV',
       's3.btnAssign': '+ تعيين تدريب',
-      's3.searchPlaceholder': 'ابحث باسم الموظف أو الرقم المدني أو القسم أو employeeId...',
+      's3.searchPlaceholder': 'ابحث باسم الموظف أو الرقم المدني أو القسم...',
       's3.filterProgramAria': 'تصفية حسب البرنامج',
       's3.filterStatusAria': 'تصفية حسب حالة التعيين',
-      's3.colId': 'معرّف التعيين',
-      's3.colEmployee': 'الموظف (<code>user_id</code> FK)',
+      's3.colId': 'المعرّف',
+      's3.colEmployee': 'الموظف',
       's3.colProgram': 'برنامج التوعية',
       's3.colReason': 'السبب',
       's3.colDue': 'تاريخ الاستحقاق',
       's3.colStatus': 'الحالة',
-      's3.colTimestamps': 'الطوابع الزمنية للنظام',
+      's3.colTimestamps': 'النشاط',
       's3.allPrograms': 'جميع البرامج',
       's3.empty': 'لا توجد تعيينات تطابق معايير التصفية.',
       's3.viewedLabel': 'شوهد:',
       's3.doneLabel': 'أُكمل:',
-      's3.viewTitle': 'عرض سجل تدقيق التعيين',
+      's3.viewTitle': 'عرض التعيين',
       's3.editTitle': 'تعديل / إدارة الإعفاء',
       's3.delTitle': 'حذف التعيين',
       's3.confirmDelete': 'هل تريد حذف التعيين #{id}؟ تأكد من متطلبات الاحتفاظ بالسجلات قبل حذف التدريبات المكتملة.',
       's3.toastDeletedTitle': 'تم حذف التعيين',
       's3.toastDeletedMsg': 'تم حذف التعيين #{id}.',
-      's4.title': 'عقود REST API ودليل تنفيذ البنية',
-      's4.tag': '18 نقطة نهاية موثقة',
-      's4.desc': 'نماذج الطلب/الاستجابة القياسية، وتسلسل رفع الملفات، وقواعد عزل قاعدة بيانات MySQL.',
-      's4.c1Title': '1. حظر الوصول المباشر إلى MySQL',
-      's4.c1Desc': 'يتواصل المتصفح حصريًا عبر نقاط نهاية HTTPS REST المصادق عليها. تستعلم عمليات البحث عن الموظفين من <code>Accounts / GetUsers</code> للقراءة فقط وتخزن المفاتيح الأجنبية الرقمية <code>employeeId</code> فقط في <code>awareness_assignment</code>.',
-      's4.c2Title': '2. رفع PPT متعدد الأجزاء وSHA-256',
-      's4.c2Desc': 'يحسب العميل بصمة SHA-256 عبر <code>crypto.subtle.digest(\'SHA-256\', buf)</code> ويرفع الملف مع البرنامج عبر <code>POST /awareness-programs/create-with-ppt</code>.',
-      's4.c3Title': '3. ثوابت الحالة المفروضة من الخادم',
-      's4.c3Desc': 'يرفض الخادم التحديثات اليدوية إلى <code>COMPLETED</code>، ويضبط إعدادات الاختبار عندما يكون <code>requires_quiz=1</code>، ويسجل الإعفاء عبر <code>PATCH /awareness-assignment/{id}/exempt</code>.',
-      's4.colMethod': 'طريقة HTTP',
-      's4.colEndpoint': 'نقطة النهاية',
-      's4.colTable': 'الجدول المستهدف',
-      's4.colRules': 'قواعد التحقق والتنفيذ',
-      's4.rule1': 'ينشئ البرنامج ويرفع ملف العرض عبر <code>POST /awareness-programs/create-with-ppt</code>؛ ويعرض ويحدث عبر <code>PATCH</code> أو يحذف عبر <code>DELETE</code>.',
-      's4.rule2': 'ينشئ السؤال والخيارات بشكل موحد (<code>SINGLE</code> أو <code>TRUE_FALSE</code>؛ <code>SUM(isCorrect) === 1</code>).',
-      's4.rule3': 'يجلب بيانات الأسئلة الأساسية أو يحدث <code>questionText</code> عبر <code>PATCH /awareness-question/{id}</code>.',
-      's4.rule4': 'يجلب بيانات الموظفين من Accounts / GetUsers (<code>employeeId</code> و<code>employeeName</code> و<code>civilId</code>).',
-      's4.rule5': 'ينشئ بحالة <code>PENDING</code>؛ ويدعم الإعفاء عبر <code>PATCH /{id}/exempt</code> مع سبب إلزامي؛ ويمنع فرض <code>COMPLETED</code> يدويًا.',
-      's4.copyBtn': 'نسخ نماذج JSON',
-      's4.toastCopiedTitle': 'تم النسخ إلى الحافظة',
-      's4.toastCopiedMsg': 'تم نسخ نماذج طلبات واستجابات JSON.',
+      's3.toastExportEmptyTitle': 'لا توجد بيانات للتصدير',
+      's3.toastExportEmptyMsg': 'لا توجد تعيينات تطابق معايير التصفية الحالية.',
+      's3.toastExportDoneTitle': 'اكتمل التصدير',
+      's3.toastExportDoneMsg': 'تم تصدير {count} تعيين(ات) إلى ملف CSV.',
       'drawer.switchEdit': 'التبديل إلى التعديل',
-      'drawer.tabForm': 'نموذج إعداد البرنامج',
-      'drawer.tabJson': 'معاينة حمولة REST JSON',
       'drawer.titleLabel': 'عنوان البرنامج <span class="req">*</span>',
       'drawer.titlePlaceholder': 'مثال: التدريب السنوي على التصيد والهندسة الاجتماعية',
       'drawer.versionLabel': 'رقم الإصدار <span class="req">*</span>',
@@ -567,32 +517,26 @@
       'drawer.statusLabel': 'الحالة',
       'drawer.descLabel': 'الوصف',
       'drawer.descPlaceholder': 'صف أهداف التدريب والفئة المستهدفة من الموظفين...',
-      'drawer.gcsLabel': 'رفع العرض إلى Google Cloud Storage (<code>.ppt</code> / <code>.pptx</code>) <span class="req">*</span>',
-      'drawer.autoSha': 'حساب SHA-256 تلقائيًا عبر WebCrypto',
-      'drawer.dropTitle': 'انقر لاختيار ملف عرض تقديمي <code style="color:var(--blue-700);">.ppt</code> أو <code style="color:var(--blue-700);">.pptx</code>',
-      'drawer.dropSub': 'يحسب بصمة SHA-256 في المتصفح ويرفع مع البرنامج بصيغة multipart/form-data (الحد الأقصى 100 ميجابايت)',
-      'drawer.quizRulesTitle': 'قواعد التقييم والاختبار',
-      'drawer.quizRulesSub': 'عندما يكون <code>requires_quiz = 0</code>، يتم تعطيل درجة النجاح والحد الأقصى للمحاولات وتصفيرهما إلى null.',
+      'drawer.gcsLabel': 'رفع العرض التقديمي (<code>.ppt</code> / <code>.pptx</code>) <span class="req">*</span>',
+      'drawer.dropTitle': 'انقر لاختيار ملف عرض تقديمي .ppt أو .pptx',
+      'drawer.dropSub': 'الصيغ المدعومة: .ppt, .pptx (الحد الأقصى 100 ميجابايت)',
+      'drawer.editPptReadonly': 'تم تعطيل استبدال العرض التقديمي أثناء تعديل برنامج موجود.',
       'drawer.passingScore': 'درجة النجاح (%)',
       'drawer.maxAttempts': 'الحد الأقصى للمحاولات (الافتراضي 3)',
-      'drawer.ackSub': 'التوقيع الرقمي على السياسة',
       'drawer.effectiveLabel': 'ساري اعتبارًا من <span class="req">*</span>',
       'drawer.effectiveToLabel': 'ساري حتى <span class="req">*</span>',
       'drawer.dueDaysLabel': 'أيام الاستحقاق (SLA) <span class="req">*</span>',
-      'drawer.jsonCheck': '<strong>فحص حمولة API:</strong> تحقق من أن <code>passing_score</code> و<code>max_attempts</code> يتم تسلسلهما كـ <code>null</code> عندما يكون <code>requires_quiz === 0</code>.',
       'drawer.saveBtn': 'حفظ برنامج التوعية',
       'drawer.titleCreate': 'إنشاء برنامج توعية جديد',
       'drawer.titleEdit': 'تعديل البرنامج #{id}',
-      'drawer.titleView': 'فحص البرنامج #{id}',
-      'drawer.reqQuiz': 'requires_quiz ({val})',
-      'drawer.reqAck': 'يتطلب إقرارًا ({val})',
-      'drawer.disabledPlaceholder': 'معطّل (requires_quiz=0)',
+      'drawer.titleView': 'تفاصيل البرنامج #{id}',
+      'drawer.reqQuiz': 'تفعيل الاختبار',
+      'drawer.reqAck': 'يتطلب إقرارًا',
+      'drawer.disabledPlaceholder': 'معطّل',
       'drawer.errInvalidPpt': 'صيغة ملف غير صالحة. يُسمح فقط بملفات .ppt أو .pptx.',
       'drawer.errFileTooLarge': 'حجم الملف يتجاوز الحد الأقصى المسموح به (100 ميجابايت).',
-      'drawer.stepSha': 'جارٍ حساب بصمة WebCrypto SHA-256 على جانب العميل...',
-      'drawer.stepSignedUrl': 'جارٍ تجهيز بيانات multipart/form-data...',
-      'drawer.stepUploading': 'جارٍ رفع ملف العرض التقديمي مع البرنامج...',
-      'drawer.stepDone': 'تم حساب بصمة SHA-256 وجاهز للرفع',
+      'drawer.stepProcessing': 'جارٍ تجهيز ملف العرض التقديمي...',
+      'drawer.stepDone': 'جاهز للرفع',
       'drawer.errTitleReq': 'عنوان البرنامج مطلوب.',
       'drawer.errVersionReq': 'رقم الإصدار مطلوب.',
       'drawer.errPptReq': 'يجب اختيار ملف .ppt أو .pptx عند إنشاء برنامج جديد.',
@@ -601,44 +545,39 @@
       'drawer.errEffectiveReq': 'تاريخ بدء السريان مطلوب.',
       'drawer.errEffectiveToReq': 'يجب أن يكون تاريخ الانتهاء مساويًا أو لاحقًا لتاريخ البدء.',
       'drawer.errDueDaysMin': 'يجب أن تكون أيام الاستحقاق ≥ 1.',
-      'drawer.toastCreatedTitle': 'تم إنشاء البرنامج (201 Created)',
-      'drawer.toastCreatedMsg': 'تم إنشاء "{title}" إصدار {version} (المعرّف #{id}).',
-      'drawer.toastUpdatedTitle': 'تم تحديث البرنامج (200 OK)',
+      'drawer.toastCreatedTitle': 'تم إنشاء البرنامج',
+      'drawer.toastCreatedMsg': 'تم إنشاء "{title}" إصدار {version}.',
+      'drawer.toastUpdatedTitle': 'تم تحديث البرنامج',
       'drawer.toastUpdatedMsg': 'تم تحديث "{title}" إصدار {version}.',
       'ac.title': 'تعيين تدريب التوعية الأمنية',
-      'ac.programLabel': 'برنامج التوعية (<code>awareness_program</code>) <span class="req">*</span>',
-      'ac.empLookupLabel': 'البحث عن الموظفين (<code>Accounts / GetUsers</code>) <span class="req">*</span>',
-      'ac.empSearchPlaceholder': 'تصفية حسب اسم الموظف أو الرقم المدني أو القسم أو employeeId...',
-      'ac.piiNote': 'يخزن المفتاح الأجنبي الرقمي <code>employeeId</code> (<code>user_id</code>) فقط؛ تبقى البيانات الشخصية للموظف معزولة في <code>it_db.users</code>.',
+      'ac.programLabel': 'برنامج التوعية <span class="req">*</span>',
+      'ac.empLookupLabel': 'اختر الموظفين <span class="req">*</span>',
+      'ac.empSearchPlaceholder': 'تصفية حسب اسم الموظف أو الرقم المدني أو القسم...',
+      'ac.selectedCount': 'تم اختيار {count}',
       'ac.reasonLabel': 'سبب التعيين <span class="req">*</span>',
-      'ac.initialStatus': 'الحالة الأولية',
-      'ac.initialStatusVal': '🔒 قيد الانتظار (PENDING)',
       'ac.dueDate': 'تاريخ الاستحقاق',
       'ac.submitBtn': 'إنشاء التعيينات',
       'ac.progSlaOpt': '{title} (v{version}) — المهلة: {days} يوم',
-      'ac.errNoUser': 'اختر موظفًا واحدًا على الأقل من Accounts / GetUsers.',
+      'ac.errNoUser': 'اختر موظفًا واحدًا على الأقل.',
       'ac.errDueDate': 'يجب أن يكون تاريخ الاستحقاق اليوم أو بعده.',
       'ac.toastCreatedTitle': 'تم إنشاء {count} تعيين(ات)',
-      'ac.toastCreatedMsg': 'تمت التهيئة بحالة PENDING وتخزين مراجع employeeId فقط.',
+      'ac.toastCreatedMsg': 'تم إنشاء تعيينات التدريب بنجاح.',
       'ae.switchEdit': 'تعديل / إعفاء',
-      'ae.assignedEmp': 'الموظف المعيّن',
-      'ae.progReason': 'البرنامج والسبب',
-      'ae.auditHeading': '🔒 حقول التدقيق والقياس التي يتحكم بها النظام (للقراءة فقط)',
-      'ae.exemptedByLabel': 'exempted_by (مُنشأ من النظام):',
-      'ae.exemptedAtLabel': 'exempted_at (مُنشأ من النظام):',
+      'ae.firstViewedLabel': 'أول مشاهدة:',
+      'ae.completedLabel': 'تاريخ الإكمال:',
+      'ae.exemptedByLabel': 'تم الإعفاء بواسطة:',
+      'ae.exemptedAtLabel': 'تاريخ الإعفاء:',
       'ae.statusLabel': 'حالة التعيين',
-      'ae.exemptedOpt': 'معفى EXEMPTED (يتطلب exemption_reason)',
-      'ae.completedOpt': 'مكتمل COMPLETED — مقفل (لا يمكن فرضه يدويًا من المسؤول)',
-      'ae.statusHint': 'يمكن للمسؤولين منح حالة <code>EXEMPTED</code> مع سبب موثق، ولكن لا يمكنهم فرض <code>COMPLETED</code> يدويًا.',
-      'ae.exemptionLabel': 'مبرر الإعفاء (<code>exemption_reason</code>) <span class="req">*</span>',
-      'ae.exemptionPlaceholder': 'أدخل مرجع الاستثناء أو تذكرة موافقة الإدارة أو مستند الإجازة...',
-      'ae.exemptionNote': 'يستدعي الحفظ <code>PATCH /awareness-assignment/{id}/exempt</code> ويضبط <code>exempted_by</code> والطابع الزمني UTC <code>exempted_at</code> تلقائيًا.',
+      'ae.exemptedOpt': 'معفى (يتطلب مبررًا)',
+      'ae.completedOpt': 'مكتمل — مقفل',
+      'ae.exemptionLabel': 'مبرر الإعفاء <span class="req">*</span>',
+      'ae.exemptionPlaceholder': 'أدخل مرجع الاستثناء أو تذكرة الموافقة أو مستند الإجازة...',
       'ae.saveBtn': 'حفظ التغييرات',
-      'ae.titleAudit': 'تدقيق التعيين #{id}',
+      'ae.titleAudit': 'تفاصيل التعيين #{id}',
       'ae.titleManage': 'إدارة التعيين #{id}',
       'ae.reasonDueMeta': 'السبب: {reason} • الاستحقاق: {due}',
-      'ae.errCompletedForbidden': 'ممنوع: لا يمكن للمسؤول فرض حالة COMPLETED يدويًا.',
-      'ae.errExemptionReq': 'مبرر الإعفاء (exemption_reason) مطلوب عند تعيين الحالة إلى EXEMPTED.',
+      'ae.errCompletedForbidden': 'لا يمكن للمسؤول فرض حالة COMPLETED يدويًا.',
+      'ae.errExemptionReq': 'مبرر الإعفاء مطلوب عند تعيين الحالة إلى EXEMPTED.',
       'ae.toastUpdatedTitle': 'تم تحديث التعيين #{id}',
       'ae.toastUpdatedMsg': 'تم حفظ الحالة إلى {status}.'
     }
@@ -784,6 +723,7 @@
         String(q.questionType ?? q.question_type ?? 'SINGLE').toUpperCase() === 'TRUE_FALSE' ? 'TRUE_FALSE' : 'SINGLE',
       points: Number(q.points ?? 1) || 1,
       display_order: Number(q.displayOrder ?? q.display_order ?? 1) || 1,
+      is_active:typeof q.isActive === 'boolean' ? q.isActive : Number(q.is_active ?? 1) === 1,
       options: rawOpts.map((o, idx) => ({
         option_id: Number(o.optionId ?? o.option_id ?? o.id ?? 9000 + idx),
         question_id: qId,
@@ -893,14 +833,14 @@
     document.getElementById('nav-count-assignments').textContent = assignments.length;
   }
 
-  // --- Module 1 API: Awareness Program (Endpoints 1.1 - 1.5) ---
+  // --- Programs ---
   async function getProgramsApi() {
     try {
       const response = await safeFetch(PROGRAMS_API, {
         method: 'GET',
         headers: buildHeaders(false)
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error('Unable to load programs.');
 
       const data = await response.json();
       const rawList = Array.isArray(data) ? data : extractList(data);
@@ -912,15 +852,12 @@
           : [];
 
       programs = list.map(normalizeProgramRecord);
-      if ((!selectedQuestionProgramId || !programs.some((p) => p.awareness_id === selectedQuestionProgramId)) && programs[0]) {
-        selectedQuestionProgramId = programs[0].awareness_id;
-      }
       updateNavCounts();
       renderProgramsTable();
       populateQuestionProgramDropdown();
       populateAssignmentProgramFilter();
-    } catch (err) {
-      showToast('error', 'Programs Load Failed', `GET /awareness-programs failed (${err.message}).`);
+    } catch (_) {
+      showToast('error', 'Load Failed', 'Could not load awareness programs. Please try again.');
     }
   }
 
@@ -932,12 +869,18 @@
       formData.append('VersionNo', payload.version_no);
       formData.append('TrainingType', payload.training_type);
       formData.append('RequiresQuiz', payload.requires_quiz === 1 ? 'true' : 'false');
-      if (payload.requires_quiz === 1 && payload.passing_score !== null) {
-        formData.append('PassingScore', String(payload.passing_score));
+      if (payload.requires_quiz === 1) {
+        if (payload.passing_score !== null) {
+          formData.append('PassingScore', String(payload.passing_score));
+        }
+        if (payload.max_attempts !== null) {
+          formData.append('MaxAttempts', String(payload.max_attempts));
+        }
       }
       formData.append('RequiresAcknowledgement', payload.requires_acknowledgement === 1 ? 'true' : 'false');
       formData.append('EffectiveFrom', `${payload.effective_from}T00:00:00.000Z`);
       formData.append('EffectiveTo', `${payload.effective_to}T23:59:59.000Z`);
+      formData.append('DueDays', String(payload.due_days));
       formData.append('Status', payload.status);
       if (file) {
         formData.append('File', file);
@@ -950,11 +893,10 @@
       });
       if (!response.ok) {
         const errBody = await response.json().catch(() => null);
-        throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
+        throw new Error(errBody?.message || errBody?.title || 'Could not create program.');
       }
 
       const created = await response.json().catch(() => ({}));
-      const newId = Number(created?.awarenessId ?? created?.awareness_id ?? created?.id ?? 0);
       const resolvedTitle = created?.title && created.title !== 'string' ? created.title : payload.title;
 
       await getProgramsApi();
@@ -962,11 +904,11 @@
       showToast(
         'success',
         t('drawer.toastCreatedTitle'),
-        t('drawer.toastCreatedMsg', { title: resolvedTitle, version: payload.version_no, id: newId || '—' })
+        t('drawer.toastCreatedMsg', { title: resolvedTitle, version: payload.version_no })
       );
       return true;
     } catch (err) {
-      showToast('error', 'Program Creation Failed', err.message);
+      showToast('error', 'Creation Failed', err.message || 'Unable to save program.');
       return false;
     }
   }
@@ -995,7 +937,7 @@
       });
       if (!response.ok) {
         const errBody = await response.json().catch(() => null);
-        throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
+        throw new Error(errBody?.message || errBody?.title || 'Could not update program.');
       }
 
       await getProgramsApi();
@@ -1006,7 +948,7 @@
       );
       return true;
     } catch (err) {
-      showToast('error', 'Program Update Failed', err.message);
+      showToast('error', 'Update Failed', err.message || 'Unable to update program.');
       return false;
     }
   }
@@ -1028,20 +970,20 @@
       populateAssignmentProgramFilter();
       showToast('success', t('s1.toastDeletedTitle'), t('s1.toastDeletedMsg', { id: programId }));
       return true;
-    } catch (err) {
-      showToast('error', t('s1.toastDeleteBlockedTitle'), err.message);
+    } catch (_) {
+      showToast('error', t('s1.toastDeleteBlockedTitle'), 'Unable to delete program.');
       return false;
     }
   }
 
-  // --- Module 2 API: Awareness Question (Endpoints 2.1 - 2.7) ---
+  // --- Questions ---
   async function getQuestionsApi() {
     try {
       const response = await safeFetch(ALL_QUESTIONS_WITH_OPTIONS_API, {
         method: 'GET',
         headers: buildHeaders(false)
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error('Unable to load questions.');
 
       const data = await response.json();
       const rawList = Array.isArray(data) ? data : extractList(data);
@@ -1057,8 +999,8 @@
       renderProgramsTable();
       populateQuestionProgramDropdown();
       renderQuestionsWorkspace();
-    } catch (err) {
-      showToast('error', 'Questions Load Failed', err.message);
+    } catch (_) {
+      showToast('error', 'Load Failed', 'Could not load questions.');
       renderQuestionsWorkspace();
     }
   }
@@ -1071,7 +1013,7 @@
     });
     if (!response.ok) {
       const errBody = await response.json().catch(() => null);
-      throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
+      throw new Error(errBody?.message || errBody?.title || 'Could not save question.');
     }
     const created = await response.json().catch(() => ({}));
     return Number(created?.questionId ?? created?.question_id ?? created?.id ?? 0);
@@ -1085,9 +1027,9 @@
     });
     if (!response.ok) {
       const errBody = await response.json().catch(() => null);
-      throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
+      throw new Error(errBody?.message || errBody?.title || 'Could not update question.');
     }
-    return '200 OK';
+    return true;
   }
 
   async function deleteQuestionWithOptionsApi(questionId) {
@@ -1102,7 +1044,7 @@
     return true;
   }
 
-  // --- Module 3 API: Awareness Assignment & Users (Endpoints 3.1 - 3.6 + GetUsers) ---
+  // --- Assignments & Users ---
   async function getUsersApi(query = '') {
     try {
       const url = query ? `${GET_USERS_API}?search=${encodeURIComponent(query)}` : GET_USERS_API;
@@ -1110,14 +1052,14 @@
         method: 'GET',
         headers: buildHeaders(false)
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error('Unable to load employees.');
 
       const data = await response.json();
       const rawList = Array.isArray(data) ? data : extractList(data);
       IT_DB_USERS = rawList.map(normalizeUserRecord).filter((u) => u.user_id > 0);
       return IT_DB_USERS;
-    } catch (err) {
-      showToast('error', 'Employee Lookup Failed', `Accounts/GetUsers failed (${err.message}).`);
+    } catch (_) {
+      showToast('error', 'Load Failed', 'Could not load employee directory.');
       return IT_DB_USERS;
     }
   }
@@ -1128,7 +1070,7 @@
         method: 'GET',
         headers: buildHeaders(false)
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error('Unable to load assignments.');
 
       const data = await response.json();
       const rawList = Array.isArray(data) ? data : extractList(data);
@@ -1146,8 +1088,8 @@
       });
       updateNavCounts();
       renderAssignmentsTable();
-    } catch (err) {
-      showToast('error', 'Assignments Load Failed', err.message);
+    } catch (_) {
+      showToast('error', 'Load Failed', 'Could not load training assignments.');
       renderAssignmentsTable();
     }
   }
@@ -1173,7 +1115,7 @@
       });
       if (!response.ok) {
         const errBody = await response.json().catch(() => null);
-        throw new Error(errBody?.message || errBody?.title || `Failed for employeeId ${uid} (HTTP ${response.status})`);
+        throw new Error(errBody?.message || errBody?.title || 'Could not create assignment for one or more selected employees.');
       }
 
       const resData = await response.json().catch(() => ({}));
@@ -1210,7 +1152,7 @@
     });
     if (!response.ok) {
       const errBody = await response.json().catch(() => null);
-      throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
+      throw new Error(errBody?.message || errBody?.title || 'Could not save exemption.');
     }
 
     const resData = await response.json().catch(() => ({}));
@@ -1240,7 +1182,7 @@
     });
     if (!response.ok) {
       const errBody = await response.json().catch(() => null);
-      throw new Error(errBody?.message || errBody?.title || `HTTP ${response.status}`);
+      throw new Error(errBody?.message || errBody?.title || 'Could not update assignment.');
     }
     assignments = assignments.map((a) => (a.assignment_id === assignmentId ? { ...a, ...fallbackRecord } : a));
   }
@@ -1251,13 +1193,13 @@
         method: 'DELETE',
         headers: buildHeaders(false)
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error('Delete failed.');
       assignments = assignments.filter((a) => a.assignment_id !== assignmentId);
       updateNavCounts();
       renderAssignmentsTable();
       showToast('success', t('s3.toastDeletedTitle'), t('s3.toastDeletedMsg', { id: assignmentId }));
-    } catch (err) {
-      showToast('error', 'Delete Failed', err.message);
+    } catch (_) {
+      showToast('error', 'Delete Failed', 'Unable to delete assignment.');
     }
   }
 
@@ -1298,7 +1240,7 @@
   });
 
   // ======================================================================
-  // 4. SCREEN 1: AWARENESS PROGRAM MANAGEMENT (`awareness_program`)
+  // 4. SCREEN 1: AWARENESS PROGRAM MANAGEMENT
   // ======================================================================
   const programsTbody = document.getElementById('programs-tbody');
   const progSearchInput = document.getElementById('prog-search');
@@ -1335,7 +1277,6 @@
     programsTbody.innerHTML = filtered
       .map((p) => {
         const qCount = questions.filter((item) => item.awareness_id === p.awareness_id).length;
-        const shaShort = p.ppt_sha256 ? `${p.ppt_sha256.slice(0, 14)}…` : '—';
         const ackLabel =
           p.requires_acknowledgement === 1
             ? `<strong style="color:var(--green-text);">${escapeHtml(t('common.yes'))}</strong>`
@@ -1355,7 +1296,6 @@
           <tr>
             <td>
               <div style="display:flex;align-items:center;gap:6px;">
-                <span class="mono ltr-inline" style="font-size:11px;color:var(--text-light);">#${p.awareness_id}</span>
                 <strong style="color:var(--navy-900);">${escapeHtml(p.title)}</strong>
                 <span class="table-tag ltr-inline">v${escapeHtml(p.version_no)}</span>
               </div>
@@ -1368,7 +1308,6 @@
             </td>
             <td>
               <div style="font-weight:600;color:var(--navy-800);" dir="ltr">${escapeHtml(p.ppt_filename || '—')}</div>
-              <div class="sha-pill" title="SHA-256: ${escapeHtml(p.ppt_sha256 || '')}">SHA256: ${escapeHtml(shaShort)}</div>
             </td>
             <td>
               ${quizBlock}
@@ -1414,7 +1353,7 @@
         const id = Number(btn.dataset.id);
         const prog = programs.find((item) => item.awareness_id === id);
         if (!prog) return;
-        const confirmed = window.confirm(t('s1.confirmDelete', { id, title: prog.title }));
+        const confirmed = window.confirm(t('s1.confirmDelete', { title: prog.title }));
         if (!confirmed) return;
         await deleteProgramApi(id);
       });
@@ -1426,16 +1365,13 @@
   progFilterType.addEventListener('change', renderProgramsTable);
 
   // ======================================================================
-  // 5. PROGRAM SLIDE-OVER DRAWER (CREATE / EDIT / VIEW + SHA-256 UPLOAD)
+  // 5. PROGRAM SLIDE-OVER DRAWER
   // ======================================================================
   const drawerBackdrop = document.getElementById('program-drawer-backdrop');
   const drawerTitleEl = document.getElementById('drawer-title');
   const drawerStatusBadge = document.getElementById('drawer-status-badge');
-  const drawerEndpointEl = document.getElementById('drawer-endpoint');
+  const drawerActionsBar = document.getElementById('drawer-actions-bar');
   const btnDrawerSwitchEdit = document.getElementById('btn-drawer-switch-edit');
-  const programForm = document.getElementById('program-form');
-  const programJsonView = document.getElementById('program-json-view');
-  const programJsonPre = document.getElementById('program-json-pre');
   const btnSubmitProgram = document.getElementById('btn-submit-program');
   const btnCancelDrawer = document.getElementById('btn-cancel-drawer');
 
@@ -1479,7 +1415,7 @@
 
   function syncQuizConstraintUI() {
     const enabled = pRequiresQuiz.checked;
-    lblRequiresQuiz.textContent = t('drawer.reqQuiz', { val: enabled ? 1 : 0 });
+    lblRequiresQuiz.textContent = t('drawer.reqQuiz');
 
     if (enabled) {
       pPassingScore.disabled = drawerMode === 'view';
@@ -1502,7 +1438,13 @@
       document.getElementById('err-p-passing').textContent = '';
       document.getElementById('err-p-attempts').textContent = '';
     }
-    updateProgramJsonPreview();
+    syncStatusBadge();
+  }
+
+  function syncStatusBadge() {
+    const status = pStatus.value || 'DRAFT';
+    drawerStatusBadge.className = `badge badge-${status}`;
+    drawerStatusBadge.textContent = t(`status.${status}`);
   }
 
   function buildCurrentProgramPayload() {
@@ -1528,19 +1470,10 @@
     };
   }
 
-  function updateProgramJsonPreview() {
-    const payload = buildCurrentProgramPayload();
-    programJsonPre.textContent = JSON.stringify(payload, null, 2);
-    drawerStatusBadge.className = `badge badge-${payload.status}`;
-    drawerStatusBadge.textContent = t(`status.${payload.status}`);
-  }
-
   function renderPptMetaBox() {
     if (currentPptMeta.ppt_filename) {
       pptMetaBox.style.display = 'flex';
       document.getElementById('readout-ppt-filename').textContent = currentPptMeta.ppt_filename;
-      document.getElementById('readout-ppt-path').textContent = currentPptMeta.ppt_object_path;
-      document.getElementById('readout-ppt-sha').textContent = currentPptMeta.ppt_sha256;
     } else {
       pptMetaBox.style.display = 'none';
     }
@@ -1555,7 +1488,7 @@
     } else {
       drawerTitleEl.textContent = t('drawer.titleView', { id: editingProgramId });
     }
-    lblRequiresAck.textContent = t('drawer.reqAck', { val: pRequiresAck.checked ? 1 : 0 });
+    lblRequiresAck.textContent = t('drawer.reqAck');
     btnCancelDrawer.textContent = drawerMode === 'view' ? t('common.close') : t('common.cancel');
     syncQuizConstraintUI();
   }
@@ -1567,18 +1500,11 @@
     clearDrawerErrors();
     pptUploadProgress.style.display = 'none';
 
-    document.querySelectorAll('.overlay-tab[data-dtab]').forEach((tab) => {
-      tab.classList.toggle('active', tab.dataset.dtab === 'form');
-    });
-    programForm.style.display = 'flex';
-    programJsonView.style.display = 'none';
-
     const today = new Date().toISOString().split('T')[0];
 
     if (mode === 'create') {
       drawerTitleEl.textContent = t('drawer.titleCreate');
-      drawerEndpointEl.textContent = 'POST /awareness-programs/create-with-ppt';
-      btnDrawerSwitchEdit.style.display = 'none';
+      drawerActionsBar.style.display = 'none';
       btnSubmitProgram.style.display = 'inline-flex';
       btnCancelDrawer.textContent = t('common.cancel');
 
@@ -1601,9 +1527,7 @@
 
       drawerTitleEl.textContent =
         mode === 'edit' ? t('drawer.titleEdit', { id: prog.awareness_id }) : t('drawer.titleView', { id: prog.awareness_id });
-      drawerEndpointEl.textContent =
-        mode === 'edit' ? `PATCH /awareness-programs/${prog.awareness_id}` : `GET /awareness-programs/${prog.awareness_id}`;
-      btnDrawerSwitchEdit.style.display = mode === 'view' ? 'inline-flex' : 'none';
+      drawerActionsBar.style.display = mode === 'view' ? 'flex' : 'none';
       btnSubmitProgram.style.display = mode === 'view' ? 'none' : 'inline-flex';
       btnCancelDrawer.textContent = mode === 'view' ? t('common.close') : t('common.cancel');
 
@@ -1636,7 +1560,7 @@
       pptEditReadonlyNote.style.display = mode === 'edit' ? 'block' : 'none';
     }
 
-    lblRequiresAck.textContent = t('drawer.reqAck', { val: pRequiresAck.checked ? 1 : 0 });
+    lblRequiresAck.textContent = t('drawer.reqAck');
     renderPptMetaBox();
     syncQuizConstraintUI();
     drawerBackdrop.classList.add('open');
@@ -1651,27 +1575,11 @@
   btnCancelDrawer.addEventListener('click', closeProgramDrawer);
   btnDrawerSwitchEdit.addEventListener('click', () => openProgramDrawer('edit', editingProgramId));
 
-  document.querySelectorAll('.overlay-tab[data-dtab]').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.overlay-tab[data-dtab]').forEach((item) => item.classList.remove('active'));
-      tab.classList.add('active');
-      const isJson = tab.dataset.dtab === 'json';
-      programForm.style.display = isJson ? 'none' : 'flex';
-      programJsonView.style.display = isJson ? 'flex' : 'none';
-      if (isJson) updateProgramJsonPreview();
-    });
-  });
-
   pRequiresQuiz.addEventListener('change', syncQuizConstraintUI);
   pRequiresAck.addEventListener('change', () => {
-    lblRequiresAck.textContent = t('drawer.reqAck', { val: pRequiresAck.checked ? 1 : 0 });
-    updateProgramJsonPreview();
+    lblRequiresAck.textContent = t('drawer.reqAck');
   });
-
-  [pTitle, pVersion, pType, pStatus, pDesc, pPassingScore, pMaxAttempts, pEffective, pEffectiveTo, pDueDays].forEach((el) => {
-    el.addEventListener('input', updateProgramJsonPreview);
-    el.addEventListener('change', updateProgramJsonPreview);
-  });
+  pStatus.addEventListener('change', syncStatusBadge);
 
   pptDropzone.addEventListener('click', () => {
     if (drawerMode === 'create') pptFileInput.click();
@@ -1697,31 +1605,23 @@
 
     currentSelectedPptFile = file;
     pptUploadProgress.style.display = 'flex';
-    pptUploadStep.textContent = t('drawer.stepSha');
-    pptUploadPct.textContent = '35%';
-    pptProgressBar.style.width = '35%';
+    pptUploadStep.textContent = t('drawer.stepProcessing');
+    pptUploadPct.textContent = '50%';
+    pptProgressBar.style.width = '50%';
 
     const sha256 = await computeSHA256(file);
-
-    pptUploadStep.textContent = t('drawer.stepSignedUrl');
-    pptUploadPct.textContent = '70%';
-    pptProgressBar.style.width = '70%';
-    await new Promise((r) => setTimeout(r, 140));
 
     pptUploadStep.textContent = t('drawer.stepDone');
     pptUploadPct.textContent = '100%';
     pptProgressBar.style.width = '100%';
 
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const year = new Date().getFullYear();
     currentPptMeta = {
       ppt_filename: file.name,
-      ppt_object_path: `gs://kpost-sec-awareness-prod/programs/${year}/${sha256.slice(0, 8)}_${safeName}`,
+      ppt_object_path: '',
       ppt_sha256: sha256
     };
 
     renderPptMetaBox();
-    updateProgramJsonPreview();
     pptFileInput.value = '';
   });
 
@@ -1791,63 +1691,63 @@
   // ======================================================================
   // 6. SCREEN 2: UNIFIED QUESTION & OPTION BANK
   // ======================================================================
-  let selectedQuestionProgramId = 0;
+  const MAX_SINGLE_OPTIONS = 4;
+  let selectedQuestionProgramId = 0; // 0 = All Programs
   let editingQuestionId = null;
   let currentQuestionType = 'SINGLE';
   let draftOptions = [];
 
+  const qIsActiveInput = document.getElementById('q-is-active');
   const questionProgramSelect = document.getElementById('question-program-select');
   const questionNoQuizWarning = document.getElementById('question-noquiz-warning');
   const questionsListContainer = document.getElementById('questions-list-container');
   const qListHeading = document.getElementById('q-list-heading');
-  const qListSub = document.getElementById('q-list-sub');
   const qEditorTitle = document.getElementById('q-editor-title');
-  const qEditorTargetId = document.getElementById('q-editor-target-id');
   const qFormError = document.getElementById('q-form-error');
   const qPointsInput = document.getElementById('q-points');
   const qOrderInput = document.getElementById('q-order');
   const qTextInput = document.getElementById('q-text');
   const qOptionsSub = document.getElementById('q-options-sub');
-  const qSeqHint = document.getElementById('q-seq-hint');
   const optionsRowsContainer = document.getElementById('options-rows-container');
   const btnAddOption = document.getElementById('btn-add-option');
   const btnCancelQEdit = document.getElementById('btn-cancel-q-edit');
   const btnSaveQuestion = document.getElementById('btn-save-question');
-  const qTraceConsole = document.getElementById('q-trace-console');
-  const qTraceGrid = document.getElementById('q-trace-grid');
 
   function populateQuestionProgramDropdown() {
-    if ((!selectedQuestionProgramId || !programs.some((p) => p.awareness_id === selectedQuestionProgramId)) && programs[0]) {
-      selectedQuestionProgramId = programs[0].awareness_id;
+    if (selectedQuestionProgramId !== 0 && !programs.some((p) => p.awareness_id === selectedQuestionProgramId)) {
+      selectedQuestionProgramId = 0;
     }
 
-    questionProgramSelect.innerHTML = programs
+    const allOption = `<option value="0">${escapeHtml(t('s2.allPrograms'))} [${questions.length} Qs]</option>`;
+    const programOptions = programs
       .map((p) => {
         const count = questions.filter((q) => q.awareness_id === p.awareness_id).length;
-        return `<option value="${p.awareness_id}">#${p.awareness_id} — ${escapeHtml(p.title)} (v${escapeHtml(p.version_no)}) [${count} Qs]</option>`;
+        return `<option value="${p.awareness_id}">${escapeHtml(p.title)} (v${escapeHtml(p.version_no)}) [${count} Qs]</option>`;
       })
       .join('');
 
-    if (selectedQuestionProgramId) {
-      questionProgramSelect.value = String(selectedQuestionProgramId);
-    }
-    const activeProg = programs.find((p) => p.awareness_id === selectedQuestionProgramId);
+    questionProgramSelect.innerHTML = allOption + programOptions;
+    questionProgramSelect.value = String(selectedQuestionProgramId);
+
+    const activeProg = selectedQuestionProgramId !== 0
+      ? programs.find((p) => p.awareness_id === selectedQuestionProgramId)
+      : null;
     questionNoQuizWarning.style.display = activeProg && activeProg.requires_quiz === 0 ? 'block' : 'none';
   }
 
   function resetQuestionEditor() {
     editingQuestionId = null;
     currentQuestionType = 'SINGLE';
-    const progQs = questions.filter((q) => q.awareness_id === selectedQuestionProgramId);
+    const progQs = selectedQuestionProgramId === 0
+      ? questions
+      : questions.filter((q) => q.awareness_id === selectedQuestionProgramId);
 
     qEditorTitle.textContent = t('s2.editorCreateTitle');
-    qEditorTargetId.textContent = t('s2.editorTargetId', { id: selectedQuestionProgramId || '—' });
     btnSaveQuestion.textContent = t('s2.btnSaveNew');
     btnCancelQEdit.style.display = 'none';
     qFormError.style.display = 'none';
     if (qOptionsSub) qOptionsSub.innerHTML = t('s2.optionsSub');
-    if (qSeqHint) qSeqHint.innerHTML = t('s2.seqHint');
-
+    if (qIsActiveInput) qIsActiveInput.checked = true;
     qTextInput.value = '';
     qPointsInput.value = 1;
     qOrderInput.value = progQs.length + 1;
@@ -1868,19 +1768,16 @@
     qEditorTitle.textContent = editingQuestionId
       ? t('s2.editorEditTitle', { id: editingQuestionId })
       : t('s2.editorCreateTitle');
-    qEditorTargetId.textContent = t('s2.editorTargetId', { id: selectedQuestionProgramId || '—' });
     btnSaveQuestion.textContent = editingQuestionId ? t('s2.btnSaveEdit') : t('s2.btnSaveNew');
     if (qOptionsSub) {
       qOptionsSub.innerHTML = editingQuestionId ? t('s2.optionsEditLocked') : t('s2.optionsSub');
-    }
-    if (qSeqHint) {
-      qSeqHint.innerHTML = editingQuestionId ? t('s2.seqHintEdit') : t('s2.seqHint');
     }
 
     if (!editingQuestionId && currentQuestionType === 'TRUE_FALSE' && draftOptions.length === 2) {
       draftOptions[0].option_text = t('qtype.tfTrue');
       draftOptions[1].option_text = t('qtype.tfFalse');
     }
+    syncQuestionTypePills();
     renderDraftOptions();
   }
 
@@ -1891,13 +1788,11 @@
     editingQuestionId = q.question_id;
     currentQuestionType = q.question_type;
     qEditorTitle.textContent = t('s2.editorEditTitle', { id: q.question_id });
-    qEditorTargetId.textContent = t('s2.editorTargetId', { id: q.awareness_id });
     btnSaveQuestion.textContent = t('s2.btnSaveEdit');
     btnCancelQEdit.style.display = 'inline-flex';
     qFormError.style.display = 'none';
     if (qOptionsSub) qOptionsSub.innerHTML = t('s2.optionsEditLocked');
-    if (qSeqHint) qSeqHint.innerHTML = t('s2.seqHintEdit');
-
+    if (qIsActiveInput) qIsActiveInput.checked = q.is_active !== false;
     qTextInput.value = q.question_text;
     qPointsInput.value = q.points;
     qOrderInput.value = q.display_order;
@@ -1919,7 +1814,8 @@
       btn.disabled = isEdit;
       btn.classList.toggle('active', btn.dataset.qtype === currentQuestionType);
     });
-    btnAddOption.style.display = isEdit || currentQuestionType === 'TRUE_FALSE' ? 'none' : 'inline-flex';
+    const atLimit = currentQuestionType === 'SINGLE' && draftOptions.length >= MAX_SINGLE_OPTIONS;
+    btnAddOption.style.display = isEdit || currentQuestionType === 'TRUE_FALSE' || atLimit ? 'none' : 'inline-flex';
   }
 
   function renderDraftOptions() {
@@ -1949,6 +1845,8 @@
         `;
       })
       .join('');
+
+    syncQuestionTypePills();
 
     if (isEdit) return;
 
@@ -1983,13 +1881,20 @@
   }
 
   function renderQuestionsWorkspace() {
-    const progQs = questions
-      .filter((q) => q.awareness_id === selectedQuestionProgramId)
-      .sort((a, b) => a.display_order - b.display_order);
+    const isAll = selectedQuestionProgramId === 0;
+    const progQs = (isAll
+      ? [...questions]
+      : questions.filter((q) => q.awareness_id === selectedQuestionProgramId)
+    ).sort((a, b) => {
+      if (isAll && a.awareness_id !== b.awareness_id) {
+        return a.awareness_id - b.awareness_id;
+      }
+      return a.display_order - b.display_order;
+    });
 
-    qListHeading.textContent = t('s2.listHeading', { count: progQs.length });
-    qListSub.textContent = t('s2.listSub', { id: selectedQuestionProgramId || '—' });
-    qEditorTargetId.textContent = t('s2.editorTargetId', { id: selectedQuestionProgramId || '—' });
+    qListHeading.textContent = isAll
+      ? t('s2.allListHeading', { count: progQs.length })
+      : t('s2.listHeading', { count: progQs.length });
 
     if (progQs.length === 0) {
       questionsListContainer.innerHTML = `
@@ -2003,6 +1908,10 @@
     questionsListContainer.innerHTML = progQs
       .map((q) => {
         const isSelected = editingQuestionId === q.question_id;
+        const prog = programs.find((p) => p.awareness_id === q.awareness_id);
+        const progTag = isAll && prog
+          ? `<div style="font-size:10.5px;color:var(--primary-text);font-weight:600;margin-top:4px;">${escapeHtml(prog.title)}</div>`
+          : '';
         return `
           <div class="q-list-item ${isSelected ? 'selected' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
@@ -2016,11 +1925,12 @@
                 <button type="button" class="btn-ghost-icon danger btn-del-q" data-qid="${q.question_id}" title="${escapeHtml(t('s2.delBtnTitle'))}">🗑</button>
               </div>
             </div>
+            ${progTag}
             <div style="font-size:12px;font-weight:500;color:var(--navy-900);margin-top:6px;">
               ${escapeHtml(q.question_text)}
             </div>
-            <div class="mono" style="font-size:10.5px;color:var(--text-light);margin-top:5px;">
-              <span dir="ltr">question_id: #${q.question_id}</span> • ${escapeHtml(t('s2.optionsCount', { count: q.options.length }))}
+            <div style="font-size:10.5px;color:var(--text-light);margin-top:5px;">
+              ${escapeHtml(t('s2.optionsCount', { count: q.options.length }))}
             </div>
           </div>
         `;
@@ -2052,7 +1962,9 @@
 
   questionProgramSelect.addEventListener('change', () => {
     selectedQuestionProgramId = Number(questionProgramSelect.value);
-    const activeProg = programs.find((p) => p.awareness_id === selectedQuestionProgramId);
+    const activeProg = selectedQuestionProgramId !== 0
+      ? programs.find((p) => p.awareness_id === selectedQuestionProgramId)
+      : null;
     questionNoQuizWarning.style.display = activeProg && activeProg.requires_quiz === 0 ? 'block' : 'none';
     resetQuestionEditor();
     getQuestionsApi();
@@ -2083,21 +1995,25 @@
 
   btnAddOption.addEventListener('click', () => {
     if (currentQuestionType === 'TRUE_FALSE' || editingQuestionId) return;
+    if (draftOptions.length >= MAX_SINGLE_OPTIONS) {
+      qFormError.textContent = t('s2.errMaxOptions');
+      qFormError.style.display = 'block';
+      syncQuestionTypePills();
+      return;
+    }
     draftOptions.push({ option_text: '', is_correct: 0 });
     renderDraftOptions();
   });
 
   document.getElementById('btn-reset-question').addEventListener('click', resetQuestionEditor);
   btnCancelQEdit.addEventListener('click', resetQuestionEditor);
-  document.getElementById('btn-clear-trace').addEventListener('click', () => {
-    qTraceConsole.style.display = 'none';
-  });
 
   document.getElementById('question-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     qFormError.style.display = 'none';
 
     const promptText = qTextInput.value.trim();
+
     if (!promptText) {
       qFormError.textContent = t('s2.errPromptReq');
       qFormError.style.display = 'block';
@@ -2106,6 +2022,7 @@
 
     const pointsVal = Number(qPointsInput.value) || 1;
     const orderVal = Number(qOrderInput.value) || 1;
+    const isActiveVal = qIsActiveInput ? qIsActiveInput.checked : true;
 
     btnSaveQuestion.disabled = true;
     try {
@@ -2113,28 +2030,33 @@
         const patchBody = {
           questionText: promptText,
           points: pointsVal,
-          displayOrder: orderVal
+          displayOrder: orderVal,
+          isActive:isActiveVal
         };
-        const step1Status = await patchQuestionApi(editingQuestionId, patchBody);
+        await patchQuestionApi(editingQuestionId, patchBody);
         await getQuestionsApi();
-
-        qTraceConsole.style.display = 'block';
-        qTraceGrid.innerHTML = `
-          <div class="trace-card" style="grid-column: span 2;">
-            <div style="font-size:11px;font-weight:700;color:#93c5fd;">PATCH /awareness-question/${editingQuestionId} (${escapeHtml(step1Status)})</div>
-            <pre>${escapeHtml(JSON.stringify(patchBody, null, 2))}</pre>
-          </div>
-        `;
 
         showToast('success', t('s2.toastUpdatedTitle'), t('s2.toastUpdatedMsg', { id: editingQuestionId }));
         resetQuestionEditor();
       } else {
+        if (!selectedQuestionProgramId || selectedQuestionProgramId === 0) {
+          qFormError.textContent = t('s2.errSelectProgram');
+          qFormError.style.display = 'block';
+          return;
+        }
+
         const cleanedOptions = draftOptions
           .map((o) => ({ ...o, option_text: (o.option_text || '').trim() }))
           .filter((o) => o.option_text.length > 0);
 
         if (cleanedOptions.length < 2) {
           qFormError.textContent = t('s2.errOptionsReq');
+          qFormError.style.display = 'block';
+          return;
+        }
+
+        if (currentQuestionType === 'SINGLE' && cleanedOptions.length > MAX_SINGLE_OPTIONS) {
+          qFormError.textContent = t('s2.errMaxOptions');
           qFormError.style.display = 'block';
           return;
         }
@@ -2152,7 +2074,7 @@
           questionType: currentQuestionType,
           displayOrder: orderVal,
           points: pointsVal,
-          isActive: true,
+          isActive: isActiveVal,
           options: cleanedOptions.map((o, idx) => ({
             optionText: o.option_text,
             displayOrder: idx + 1,
@@ -2161,27 +2083,13 @@
           }))
         };
 
-        const obtainedQuestionId = await createQuestionWithOptionsApi(atomicApiRequest);
+        await createQuestionWithOptionsApi(atomicApiRequest);
         await getQuestionsApi();
-
-        qTraceConsole.style.display = 'block';
-        qTraceGrid.innerHTML = `
-          <div class="trace-card">
-            <div style="font-size:11px;font-weight:700;color:#93c5fd;">${escapeHtml(t('s2.traceStep1', { code: '201 Created' }))}</div>
-            <div style="font-size:10.5px;color:#34d399;margin-top:2px;">${escapeHtml(t('s2.traceStep1Sub', { id: obtainedQuestionId }))}</div>
-            <pre>${escapeHtml(JSON.stringify(atomicApiRequest, null, 2))}</pre>
-          </div>
-          <div class="trace-card">
-            <div style="font-size:11px;font-weight:700;color:#93c5fd;">${escapeHtml(t('s2.traceStep2'))}</div>
-            <div style="font-size:10.5px;color:#34d399;margin-top:2px;">${escapeHtml(t('s2.traceStep2Sub', { count: cleanedOptions.length, id: obtainedQuestionId }))}</div>
-            <pre>${escapeHtml(JSON.stringify(atomicApiRequest.options, null, 2))}</pre>
-          </div>
-        `;
 
         showToast(
           'success',
           t('s2.toastSavedTitle'),
-          t('s2.toastSavedMsg', { id: obtainedQuestionId, count: cleanedOptions.length })
+          t('s2.toastSavedMsg', { count: cleanedOptions.length })
         );
         resetQuestionEditor();
       }
@@ -2194,29 +2102,20 @@
   });
 
   // ======================================================================
-  // 7. SCREEN 3: AWARENESS ASSIGNMENT MANAGEMENT (`awareness_assignment`)
+  // 7. SCREEN 3: AWARENESS ASSIGNMENT MANAGEMENT
   // ======================================================================
   const assignmentsTbody = document.getElementById('assignments-tbody');
   const assignSearchInput = document.getElementById('assign-search');
   const assignFilterProgram = document.getElementById('assign-filter-program');
   const assignFilterStatus = document.getElementById('assign-filter-status');
+  const btnExportAssignments = document.getElementById('btn-export-assignments');
 
-  function populateAssignmentProgramFilter() {
-    const current = assignFilterProgram.value || 'ALL';
-    assignFilterProgram.innerHTML =
-      `<option value="ALL">${escapeHtml(t('s3.allPrograms'))}</option>` +
-      programs
-        .map((p) => `<option value="${p.awareness_id}">#${p.awareness_id} — ${escapeHtml(p.title)} (v${escapeHtml(p.version_no)})</option>`)
-        .join('');
-    assignFilterProgram.value = current;
-  }
-
-  function renderAssignmentsTable() {
+  function getFilteredAssignments() {
     const q = (assignSearchInput.value || '').trim().toLowerCase();
     const progFilter = assignFilterProgram.value || 'ALL';
     const statusFilter = assignFilterStatus.value || 'ALL';
 
-    const filtered = assignments.filter((a) => {
+    return assignments.filter((a) => {
       const user = IT_DB_USERS.find((u) => u.user_id === a.user_id);
       const prog = programs.find((p) => p.awareness_id === a.awareness_id);
       const matchesProg = progFilter === 'ALL' || String(a.awareness_id) === progFilter;
@@ -2232,6 +2131,92 @@
         (prog && prog.title.toLowerCase().includes(q));
       return matchesProg && matchesStatus && matchesQ;
     });
+  }
+
+  function escapeCsvCell(val) {
+    const str = String(val ?? '');
+    if (/[",\r\n]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  }
+
+  function exportAssignmentsToCsv() {
+    const filtered = getFilteredAssignments();
+    if (filtered.length === 0) {
+      showToast('warning', t('s3.toastExportEmptyTitle'), t('s3.toastExportEmptyMsg'));
+      return;
+    }
+
+    const headers = [
+      'Assignment ID',
+      'Employee Name',
+      'Civil ID',
+      'Department',
+      'Program Title',
+      'Reason',
+      'Due Date',
+      'Status',
+      'First Viewed At',
+      'Completed At',
+      'Exempted By',
+      'Exempted At',
+      'Exemption Reason'
+    ];
+
+    const rows = filtered.map((a) => {
+      const user = IT_DB_USERS.find((u) => u.user_id === a.user_id);
+      const prog = programs.find((p) => p.awareness_id === a.awareness_id);
+      return [
+        a.assignment_id,
+        user ? user.full_name : `Unknown #${a.user_id}`,
+        user ? user.civil_id || user.emp_code : '',
+        user ? user.department : '',
+        prog ? prog.title : `#${a.awareness_id}`,
+        a.assignment_reason,
+        a.due_date || '',
+        a.status,
+        a.first_viewed_at || '',
+        a.completed_at || '',
+        a.exempted_by || '',
+        a.exempted_at || '',
+        a.exemption_reason || ''
+      ]
+        .map(escapeCsvCell)
+        .join(',');
+    });
+
+    const csvContent = '\uFEFF' + [headers.map(escapeCsvCell).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const today = new Date().toISOString().split('T')[0];
+    link.href = url;
+    link.download = `kpost-assignments-${today}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    showToast('success', t('s3.toastExportDoneTitle'), t('s3.toastExportDoneMsg', { count: filtered.length }));
+  }
+
+  if (btnExportAssignments) {
+    btnExportAssignments.addEventListener('click', exportAssignmentsToCsv);
+  }
+
+  function populateAssignmentProgramFilter() {
+    const current = assignFilterProgram.value || 'ALL';
+    assignFilterProgram.innerHTML =
+      `<option value="ALL">${escapeHtml(t('s3.allPrograms'))}</option>` +
+      programs
+        .map((p) => `<option value="${p.awareness_id}">${escapeHtml(p.title)} (v${escapeHtml(p.version_no)})</option>`)
+        .join('');
+    assignFilterProgram.value = current;
+  }
+
+  function renderAssignmentsTable() {
+    const filtered = getFilteredAssignments();
 
     if (filtered.length === 0) {
       assignmentsTbody.innerHTML = `
@@ -2257,13 +2242,12 @@
             <td>
               <div style="font-weight:700;color:var(--navy-900);">${escapeHtml(user ? user.full_name : `${t('common.unknown')} #${a.user_id}`)}</div>
               <div class="mono" style="font-size:11px;color:var(--text-muted);">
-                <span dir="ltr">employeeId: ${a.user_id}</span> • <span dir="ltr">CivilID: ${escapeHtml(user ? user.civil_id || user.emp_code : '—')}</span>
+                <span dir="ltr">Civil ID: ${escapeHtml(user ? user.civil_id || user.emp_code : '—')}</span>
               </div>
               <div style="font-size:11px;color:var(--text-light);">${escapeHtml(user ? user.department : '')}</div>
             </td>
             <td>
               <div style="font-weight:600;color:var(--navy-800);">${escapeHtml(prog ? prog.title : `#${a.awareness_id}`)}</div>
-              <div class="mono ltr-inline" style="font-size:10.5px;color:var(--text-muted);">awareness_id: ${a.awareness_id}</div>
             </td>
             <td>
               <span class="badge badge-neutral">${escapeHtml(reasonText)}</span>
@@ -2313,7 +2297,7 @@
   const acProgramSelect = document.getElementById('ac-program');
   const acUserSearch = document.getElementById('ac-user-search');
   const acUserList = document.getElementById('ac-user-list');
-  const acSelectedIdsLabel = document.getElementById('ac-selected-ids');
+  const acSelectedCountLabel = document.getElementById('ac-selected-count');
   const acReasonSelect = document.getElementById('ac-reason');
   const acDueDateInput = document.getElementById('ac-due-date-input');
   const acError = document.getElementById('assign-create-error');
@@ -2332,7 +2316,9 @@
         String(u.user_id).includes(q)
     );
 
-    acSelectedIdsLabel.textContent = `employeeIds: [${Array.from(selectedUserIds).join(', ')}]`;
+    if (acSelectedCountLabel) {
+      acSelectedCountLabel.textContent = t('ac.selectedCount', { count: selectedUserIds.size });
+    }
 
     acUserList.innerHTML = filteredUsers
       .map((u) => {
@@ -2344,11 +2330,10 @@
               <div>
                 <div style="font-weight:600;color:var(--navy-900);">${escapeHtml(u.full_name)}</div>
                 <div style="font-size:11px;color:var(--text-muted);">
-                  ${escapeHtml(u.department)} • <span dir="ltr">CivilID: ${escapeHtml(u.civil_id || u.emp_code)}</span>
+                  ${escapeHtml(u.department)} • <span dir="ltr">Civil ID: ${escapeHtml(u.civil_id || u.emp_code)}</span>
                 </div>
               </div>
             </div>
-            <span class="mono ltr-inline" style="font-size:10.5px;color:var(--text-muted);">employeeId: ${u.user_id}</span>
           </label>
         `;
       })
@@ -2442,7 +2427,6 @@
   const assignEditBackdrop = document.getElementById('assign-edit-backdrop');
   const assignEditTitle = document.getElementById('assign-edit-title');
   const aeStatusBadge = document.getElementById('ae-status-badge');
-  const aeEndpoint = document.getElementById('ae-endpoint');
   const btnAeSwitchEdit = document.getElementById('btn-ae-switch-edit');
   const aeReasonSelect = document.getElementById('ae-reason-select');
   const aeStatusSelect = document.getElementById('ae-status-select');
@@ -2499,15 +2483,13 @@
     assignEditTitle.textContent = mode === 'view' ? t('ae.titleAudit', { id: a.assignment_id }) : t('ae.titleManage', { id: a.assignment_id });
     aeStatusBadge.className = `badge badge-${a.status}`;
     aeStatusBadge.textContent = t(`status.${a.status}`);
-    aeEndpoint.textContent =
-      mode === 'view' ? `GET /awareness-assignment/${a.assignment_id}` : `PATCH /awareness-assignment/${a.assignment_id}`;
 
     btnAeSwitchEdit.style.display = mode === 'view' ? 'inline-flex' : 'none';
     btnSaveAssignEdit.style.display = mode === 'view' ? 'none' : 'inline-flex';
     btnCancelAssignEdit.textContent = mode === 'view' ? t('common.close') : t('common.cancel');
 
     document.getElementById('ae-emp-name').textContent = user ? user.full_name : `${t('common.unknown')} #${a.user_id}`;
-    document.getElementById('ae-emp-meta').textContent = `employeeId: ${a.user_id} • CivilID: ${user ? user.civil_id || user.emp_code : '—'}`;
+    document.getElementById('ae-emp-meta').textContent = `Civil ID: ${user ? user.civil_id || user.emp_code : '—'}`;
     document.getElementById('ae-prog-title').textContent = prog ? prog.title : `#${a.awareness_id}`;
     const reasonKey = `reason.${a.assignment_reason}`;
     const reasonText = I18N.en[reasonKey] ? t(reasonKey) : a.assignment_reason;
@@ -2586,16 +2568,8 @@
   });
 
   // ======================================================================
-  // 8. SCREEN 4: COPY SPEC JSON & LANGUAGE SWITCHER EVENTS
+  // 8. LANGUAGE SWITCHER & LOGOUT
   // ======================================================================
-  document.getElementById('btn-copy-spec').addEventListener('click', async () => {
-    const text = document.getElementById('api-models-pre').textContent;
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(text);
-    }
-    showToast('info', t('s4.toastCopiedTitle'), t('s4.toastCopiedMsg'));
-  });
-
   document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
     btn.addEventListener('click', () => setLanguage(btn.dataset.lang, true));
   });
@@ -2606,7 +2580,7 @@
   }
 
   // ======================================================================
-  // 9. INITIALIZATION (SEQUENTIAL USERS -> ASSIGNMENTS)
+  // 9. INITIALIZATION
   // ======================================================================
   if (REQUIRE_LOGIN_REDIRECT && !resolveToken()) {
     clearSessionAndRedirect();
@@ -2614,7 +2588,7 @@
   }
 
   try {
-    const storedEmail = localStorage.getItem('kpost_user_email') || sessionStorage.getItem('kpost_user_email') || localStorage.getItem('kpost_user_civilid') || sessionStorage.getItem('kpost_user_civilid');
+    const storedEmail = CURRENT_ADMIN.email;
     const topbarEmailEl = document.getElementById('topbar-admin-email');
     if (storedEmail && topbarEmailEl) {
       topbarEmailEl.textContent = storedEmail;
