@@ -6,10 +6,9 @@
   <title data-i18n="doc.title">KPOST Security Awareness Training System — Admin Console</title>
   <link rel="icon" type="image/jpeg" href="/kpost.jpg.jpeg" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
+ <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="Awarnessprogram.css" />
 </head>
 <body>
@@ -29,17 +28,14 @@
       <nav class="sidebar-nav" aria-label="Main navigation">
         <button type="button" class="nav-btn active" data-tab="programs">
           <span data-i18n="nav.programs">1. Awareness Programs</span>
-          <span class="nav-count" id="nav-count-programs">0</span>
         </button>
 
         <button type="button" class="nav-btn" data-tab="questions">
           <span data-i18n="nav.questions">2. Question &amp; Option Bank</span>
-          <span class="nav-count" id="nav-count-questions">0</span>
         </button>
 
         <button type="button" class="nav-btn" data-tab="assignments">
           <span data-i18n="nav.assignments">3. User Assignments</span>
-          <span class="nav-count" id="nav-count-assignments">0</span>
         </button>
       </nav>
     </aside>
@@ -81,7 +77,7 @@
           <div class="page-head">
             <div>
               <h2 class="page-title" data-i18n="s1.title">Awareness Program Management</h2>
-              <p class="page-desc" data-i18n="s1.desc">Manage training curricula, upload presentation decks, and configure quiz and acknowledgement settings.</p>
+              <p class="page-desc" data-i18n="s1.desc">Manage training curricula, upload presentation decks, and configure quiz and acknowledgement settings. Right-click any row for quick actions.</p>
             </div>
             <button type="button" class="btn-primary" id="btn-new-program" data-i18n="s1.btnNew">+ New Awareness Program</button>
           </div>
@@ -122,13 +118,14 @@
               <table class="data-table">
                 <thead>
                   <tr>
+                    <th style="width:72px;" data-i18n="s1.colId">ID</th>
                     <th data-i18n="s1.colTitle">Program Title</th>
                     <th data-i18n="s1.colType">Training Type</th>
                     <th data-i18n="s1.colDeck">Presentation File</th>
                     <th data-i18n="s1.colQuiz">Quiz &amp; Acknowledgement</th>
                     <th data-i18n="s1.colSchedule">Schedule &amp; SLA</th>
                     <th data-i18n="s1.colStatus">Status</th>
-                    <th style="text-align:end;" data-i18n="common.actions">Actions</th>
+                    <th class="col-actions-cell" data-i18n="common.actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="programs-tbody"></tbody>
@@ -149,7 +146,7 @@
 
           <div class="toolbar" style="margin-bottom:14px;">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;">
-              <label for="question-program-select" style="font-size:13px;font-weight:700;color:var(--secondary);" data-i18n="s2.targetProgram">Target Program:</label>
+              <label for="question-program-select" style="font-size:13.5px;font-weight:700;color:var(--secondary);" data-i18n="s2.targetProgram">Target Program:</label>
               <select id="question-program-select" class="filter-select" style="min-width:280px;flex:1;max-width:520px;"></select>
             </div>
           </div>
@@ -196,21 +193,22 @@
                 </div>
 
                 <div class="form-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="q-is-active" checked />
+                    <span data-i18n="s2.activeLabel">Active Question (Visible in employee quiz)</span>
+                  </label>
+                </div>
+
+                <div class="form-group">
                   <label for="q-text" data-i18n-html="s2.qPromptLabel">Question Prompt <span class="req">*</span></label>
-                  <div class="form-group">
-  <label class="checkbox-label">
-    <input type="checkbox" id="q-is-active" checked />
-    <span data-i18n="s2.activeLabel">Active Question (Visible in employee quiz)</span>
-  </label>
-</div>
                   <textarea id="q-text" rows="3" data-i18n-placeholder="s2.qPromptPlaceholder" placeholder="Enter the security awareness question prompt..."></textarea>
                 </div>
 
                 <div class="form-group">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                     <div>
-                      <div style="font-size:12.5px;font-weight:700;color:var(--secondary);" data-i18n-html="s2.optionsHeading">Answer Options</div>
-                      <div style="font-size:11.5px;color:var(--text-muted);" id="q-options-sub" data-i18n-html="s2.optionsSub"></div>
+                      <div style="font-size:13px;font-weight:700;color:var(--secondary);" data-i18n-html="s2.optionsHeading">Answer Options</div>
+                      <div style="font-size:12px;color:var(--text-muted);" id="q-options-sub" data-i18n-html="s2.optionsSub"></div>
                     </div>
                     <button type="button" class="btn-outline" id="btn-add-option" data-i18n="s2.btnAddOpt">+ Add Option</button>
                   </div>
@@ -231,7 +229,7 @@
           <div class="page-head">
             <div>
               <h2 class="page-title" data-i18n="s3.title">Awareness Assignment Management</h2>
-              <p class="page-desc" data-i18n-html="s3.desc">Assign training programs to employees and manage exemptions.</p>
+              <p class="page-desc" data-i18n-html="s3.desc">Assign training programs to employees and manage exemptions. Right-click any row for quick actions.</p>
             </div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn-outline" id="btn-export-assignments" data-i18n="s3.btnExport">⬇ Export CSV</button>
@@ -263,14 +261,14 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th data-i18n="s3.colId">ID</th>
+                    <th style="width:72px;" data-i18n="s3.colId">ID</th>
                     <th data-i18n-html="s3.colEmployee">Employee</th>
                     <th data-i18n="s3.colProgram">Awareness Program</th>
                     <th data-i18n="s3.colReason">Reason</th>
                     <th data-i18n="s3.colDue">Due Date</th>
                     <th data-i18n="s3.colStatus">Status</th>
                     <th data-i18n="s3.colTimestamps">Activity</th>
-                    <th style="text-align:end;" data-i18n="common.actions">Actions</th>
+                    <th class="col-actions-cell" data-i18n="common.actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="assignments-tbody"></tbody>
@@ -282,21 +280,19 @@
     </div>
   </div>
 
-  <!-- Program Slide-Over Drawer -->
+  <!-- Program Create / Edit / View Modal -->
   <div id="program-drawer-backdrop" class="modal-backdrop">
     <div class="modal-box modal-lg" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <h3 id="drawer-title">Create New Awareness Program</h3>
-            <span class="badge badge-DRAFT" id="drawer-status-badge">DRAFT</span>
-          </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <h3 id="drawer-title">Create New Awareness Program</h3>
+          <span class="badge badge-DRAFT" id="drawer-status-badge">DRAFT</span>
         </div>
         <button type="button" class="modal-close" id="btn-close-drawer" aria-label="Close">&times;</button>
       </div>
 
       <div class="overlay-tabs" id="drawer-actions-bar" style="display:none;">
-        <button type="button" class="btn-outline" id="btn-drawer-switch-edit" style="margin-inline-start:auto;padding:4px 10px;font-size:12px;" data-i18n="drawer.switchEdit">Switch to Edit</button>
+        <button type="button" class="btn-primary" id="btn-drawer-switch-edit" style="margin-inline-start:auto;padding:6px 12px;font-size:12.5px;" data-i18n="drawer.switchEdit">Switch to Edit</button>
       </div>
 
       <div id="program-form" class="modal-body">
@@ -345,19 +341,19 @@
           <textarea id="p-desc" rows="2" data-i18n-placeholder="drawer.descPlaceholder"></textarea>
         </div>
 
-        <!-- PPT Upload Dropzone -->
+        <!-- PPTX Only Upload Dropzone -->
         <div class="form-group">
-          <label data-i18n-html="drawer.gcsLabel">Presentation Deck Upload (<code>.ppt</code> / <code>.pptx</code>) <span class="req">*</span></label>
-          <input type="file" id="ppt-file-input" accept=".ppt,.pptx" style="display:none;" />
+          <label data-i18n-html="drawer.gcsLabel">Presentation Deck Upload (<code>.pptx</code> only) <span class="req">*</span></label>
+          <input type="file" id="ppt-file-input" accept=".pptx" style="display:none;" />
           <div id="ppt-dropzone" class="dropzone">
-            <div style="font-size:13px;font-weight:600;color:var(--secondary);" data-i18n-html="drawer.dropTitle">Click to select a .ppt or .pptx presentation file</div>
-            <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;" data-i18n="drawer.dropSub">Supported formats: .ppt, .pptx (max 100MB)</div>
+            <div style="font-size:13.5px;font-weight:600;color:var(--secondary);" data-i18n-html="drawer.dropTitle">Click to select a .pptx presentation file</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;" data-i18n="drawer.dropSub">Supported format: .pptx only (max 100MB)</div>
           </div>
           <div id="ppt-edit-readonly-note" class="form-hint" style="display:none;" data-i18n="drawer.editPptReadonly">Deck replacement is disabled when editing an existing program.</div>
           <div class="field-error" id="err-p-ppt"></div>
 
           <div id="ppt-upload-progress" style="display:none;flex-direction:column;gap:4px;margin-top:6px;">
-            <div style="display:flex;justify-content:space-between;font-size:11.5px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;">
               <span id="ppt-upload-step">Processing presentation file...</span>
               <span id="ppt-upload-pct">0%</span>
             </div>
@@ -430,17 +426,38 @@
       <div class="modal-body">
         <div id="assign-create-error" class="form-error-box" style="display:none;"></div>
         <div class="form-group">
-          <label for="ac-program" data-i18n-html="ac.programLabel">Awareness Program <span class="req">*</span></label>
-          <select id="ac-program"></select>
-        </div>
+         <label data-i18n-html="ac.programLabel">Awareness Program <span class="req">*</span></label>
+
+  <!-- Hidden select keeps existing JS logic intact -->
+  <select id="ac-program" style="display:none;"></select>
+
+
+<!-- Custom Searchable Program Picker -->
+  <div class="custom-select-wrap" id="ac-program-picker">
+    <button type="button" class="custom-select-trigger" id="ac-program-trigger" aria-haspopup="listbox" aria-expanded="false">
+      <span id="ac-program-trigger-text" class="cs-placeholder">Select an awareness program...</span>
+      <svg class="cs-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+
+    <div class="custom-select-menu" id="ac-program-menu">
+      <div class="cs-search-box">
+        <input type="text" id="ac-program-search" placeholder="Search program title or version..." autocomplete="off" />
+      </div>
+      <div class="cs-options-list" id="ac-program-options" role="listbox"></div>
+    </div>
+  </div>
+</div>
         <div class="form-group">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <label data-i18n-html="ac.empLookupLabel">Select Employees <span class="req">*</span></label>
-            <span style="font-size:11.5px;color:var(--text-muted);" id="ac-selected-count">0 selected</span>
+            <span style="font-size:12px;color:var(--text-muted);" id="ac-selected-count">0 selected</span>
           </div>
-          <input type="text" id="ac-user-search" data-i18n-placeholder="ac.empSearchPlaceholder" />
+          <input type="text" id="ac-user-search" data-i18n-placeholder="ac.empSearchPlaceholder" placeholder="Filter by employee name, Civil ID, or department..." />
           <div id="ac-user-list" class="user-checklist"></div>
         </div>
+        
         <div class="form-row">
           <div class="form-group">
             <label for="ac-reason" data-i18n-html="ac.reasonLabel">Assignment Reason <span class="req">*</span></label>
@@ -469,11 +486,9 @@
   <div id="assign-edit-backdrop" class="modal-backdrop">
     <div class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <h3 id="assign-edit-title">Assignment Details</h3>
-            <span class="badge badge-PENDING" id="ae-status-badge">PENDING</span>
-          </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <h3 id="assign-edit-title">Assignment Details</h3>
+          <span class="badge badge-PENDING" id="ae-status-badge">PENDING</span>
         </div>
         <button type="button" class="modal-close" id="btn-close-assign-edit" aria-label="Close">&times;</button>
       </div>
@@ -524,9 +539,44 @@
     </div>
   </div>
 
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="confirm-delete-backdrop" class="modal-backdrop">
+    <div class="modal-box modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="confirm-delete-title">Confirm Deletion</h3>
+        <button type="button" class="modal-close" id="btn-close-confirm-delete" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-delete-message" style="font-size:14px;line-height:1.5;color:var(--text-main);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" id="btn-cancel-confirm-delete" data-i18n="common.cancel">Cancel</button>
+        <button type="button" class="btn-danger" id="btn-proceed-confirm-delete" data-i18n="common.delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right-Click Context Menu -->
+  <div id="row-context-menu" class="context-menu" role="menu">
+    <button type="button" class="ctx-item" id="ctx-view">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <span id="ctx-view-label">View Details</span>
+    </button>
+    <button type="button" class="ctx-item" id="ctx-edit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+      <span id="ctx-edit-label">Edit</span>
+    </button>
+    <div class="ctx-divider"></div>
+    <button type="button" class="ctx-item danger" id="ctx-delete">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+      <span id="ctx-delete-label">Delete</span>
+    </button>
+  </div>
+
   <!-- Toast Stack -->
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <script src="Awarnessprogram.js"></script>
 </body>
 </html>
+

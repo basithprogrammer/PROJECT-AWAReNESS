@@ -45,6 +45,10 @@
   const ASSIGNMENTS_API = `${API_ORIGIN}/awareness-assignment`;
   const GET_USERS_API = `${API_ORIGIN}${EMPLOYEE_LOOKUP_PATH}`;
 
+  // Clean SVG Icons for Action Buttons
+  const ICON_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
+  const ICON_DELETE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
+
   function isValidToken(val) {
     if (typeof val !== 'string') return false;
     const cleaned = val.trim();
@@ -153,10 +157,14 @@
       'common.actions': 'Actions',
       'common.close': 'Close',
       'common.cancel': 'Cancel',
+      'common.delete': 'Delete',
       'common.cancelEdit': 'Cancel Edit',
       'common.yes': 'Yes',
       'common.no': 'No',
       'common.unknown': 'Unknown',
+      'ctx.view': 'View Details',
+      'ctx.edit': 'Edit',
+      'ctx.delete': 'Delete',
       'status.ACTIVE': 'ACTIVE',
       'status.DRAFT': 'DRAFT',
       'status.CLOSED': 'CLOSED',
@@ -187,13 +195,14 @@
       'qtype.tfTrue': 'True',
       'qtype.tfFalse': 'False',
       's1.title': 'Awareness Program Management',
-      's1.desc': 'Manage training curricula, upload presentation decks, and configure quiz and acknowledgement settings.',
+      's1.desc': 'Manage training curricula, upload presentation decks, and configure quiz and acknowledgement settings. Right-click any row for quick actions.',
       's1.btnNew': '+ New Awareness Program',
       's1.searchPlaceholder': 'Search by title, version, or presentation file...',
       's1.filterStatusAria': 'Filter by status',
       's1.filterTypeAria': 'Filter by training type',
       's1.allStatuses': 'All Statuses',
       's1.allTypes': 'All Training Types',
+      's1.colId': 'ID',
       's1.colTitle': 'Program Title',
       's1.colType': 'Training Type',
       's1.colDeck': 'Presentation File',
@@ -208,10 +217,10 @@
       's1.fromLabel': 'From:',
       's1.toLabel': 'To:',
       's1.dueSlaDays': 'Due SLA: {days} days',
-      's1.viewTitle': 'View Program',
       's1.editTitle': 'Edit Program',
       's1.delTitle': 'Delete Program',
-      's1.confirmDelete': 'Delete awareness program "{title}"? Related assignments or questions may block deletion.',
+      's1.confirmDeleteTitle': 'Delete Program',
+      's1.confirmDelete': 'Are you sure you want to delete awareness program "{title}"? Related assignments or questions may block deletion.',
       's1.toastDeletedTitle': 'Program Deleted',
       's1.toastDeletedMsg': 'Deleted awareness program #{id}.',
       's1.toastDeleteBlockedTitle': 'Deletion Blocked',
@@ -245,6 +254,8 @@
       's2.optionsCount': '{count} options',
       's2.editBtnTitle': 'Edit Question',
       's2.delBtnTitle': 'Delete Question',
+      's2.confirmDeleteTitle': 'Delete Question',
+      's2.confirmDelete': 'Are you sure you want to delete question #{id} and its answer options?',
       's2.optRadioTitle': 'Mark as single correct answer',
       's2.optPlaceholder': 'Answer option {num} text...',
       's2.optCorrectBadge': 'CORRECT',
@@ -261,7 +272,7 @@
       's2.toastDeletedTitle': 'Question Deleted',
       's2.toastDeletedMsg': 'Removed question #{id} and its options.',
       's3.title': 'Awareness Assignment Management',
-      's3.desc': 'Assign training programs to employees and manage exemptions.',
+      's3.desc': 'Assign training programs to employees and manage exemptions. Right-click any row for quick actions.',
       's3.btnExport': '⬇ Export CSV',
       's3.btnAssign': '+ Assign Training',
       's3.searchPlaceholder': 'Search employee name, Civil ID, or department...',
@@ -278,10 +289,10 @@
       's3.empty': 'No assignments found.',
       's3.viewedLabel': 'Viewed:',
       's3.doneLabel': 'Done:',
-      's3.viewTitle': 'View Assignment',
       's3.editTitle': 'Edit / Manage Exemption',
       's3.delTitle': 'Delete Assignment',
-      's3.confirmDelete': 'Delete assignment #{id}? Confirm retention requirements before removing completed training history.',
+      's3.confirmDeleteTitle': 'Delete Assignment',
+      's3.confirmDelete': 'Are you sure you want to delete assignment #{id}? Confirm retention requirements before removing completed training history.',
       's3.toastDeletedTitle': 'Assignment Deleted',
       's3.toastDeletedMsg': 'Deleted assignment #{id}.',
       's3.toastExportEmptyTitle': 'Nothing to Export',
@@ -296,9 +307,9 @@
       'drawer.statusLabel': 'Status',
       'drawer.descLabel': 'Description',
       'drawer.descPlaceholder': 'Describe training objectives and target employee audience...',
-      'drawer.gcsLabel': 'Presentation Deck Upload (<code>.ppt</code> / <code>.pptx</code>) <span class="req">*</span>',
-      'drawer.dropTitle': 'Click to select a .ppt or .pptx presentation file',
-      'drawer.dropSub': 'Supported formats: .ppt, .pptx (max 100MB)',
+      'drawer.gcsLabel': 'Presentation Deck Upload (<code>.pptx</code> only) <span class="req">*</span>',
+      'drawer.dropTitle': 'Click to select a .pptx presentation file',
+      'drawer.dropSub': 'Supported format: .pptx only (max 100MB)',
       'drawer.editPptReadonly': 'Deck replacement is disabled when editing an existing program.',
       'drawer.passingScore': 'Passing Score (%)',
       'drawer.maxAttempts': 'Max Attempts (Default 3)',
@@ -312,13 +323,13 @@
       'drawer.reqQuiz': 'Require Quiz',
       'drawer.reqAck': 'Require Acknowledgement',
       'drawer.disabledPlaceholder': 'Disabled',
-      'drawer.errInvalidPpt': 'Invalid file format. Only .ppt or .pptx files are permitted.',
+      'drawer.errInvalidPpt': 'Invalid file format. Only .pptx files are allowed.',
       'drawer.errFileTooLarge': 'File exceeds the 100MB upload limit.',
       'drawer.stepProcessing': 'Processing presentation file...',
       'drawer.stepDone': 'Ready to upload',
       'drawer.errTitleReq': 'Program title is required.',
       'drawer.errVersionReq': 'Version number is required.',
-      'drawer.errPptReq': 'A .ppt or .pptx deck must be selected for new program creation.',
+      'drawer.errPptReq': 'A .pptx deck must be selected for new program creation.',
       'drawer.errPassingRange': 'Enter 0–100.',
       'drawer.errAttemptsRange': 'Enter 1–10.',
       'drawer.errEffectiveReq': 'Effective start date is required.',
@@ -374,10 +385,14 @@
       'common.actions': 'الإجراءات',
       'common.close': 'إغلاق',
       'common.cancel': 'إلغاء',
+      'common.delete': 'حذف',
       'common.cancelEdit': 'إلغاء التعديل',
       'common.yes': 'نعم',
       'common.no': 'لا',
       'common.unknown': 'غير معروف',
+      'ctx.view': 'عرض التفاصيل',
+      'ctx.edit': 'تعديل',
+      'ctx.delete': 'حذف',
       'status.ACTIVE': 'نشط',
       'status.DRAFT': 'مسودة',
       'status.CLOSED': 'مغلق',
@@ -415,6 +430,7 @@
       's1.filterTypeAria': 'تصفية حسب نوع التدريب',
       's1.allStatuses': 'جميع الحالات',
       's1.allTypes': 'جميع أنواع التدريب',
+      's1.colId': 'المعرّف',
       's1.colTitle': 'عنوان البرنامج',
       's1.colType': 'نوع التدريب',
       's1.colDeck': 'ملف العرض',
@@ -429,9 +445,9 @@
       's1.fromLabel': 'من:',
       's1.toLabel': 'إلى:',
       's1.dueSlaDays': 'مهلة الاستحقاق: {days} يومًا',
-      's1.viewTitle': 'عرض البرنامج',
       's1.editTitle': 'تعديل البرنامج',
       's1.delTitle': 'حذف البرنامج',
+      's1.confirmDeleteTitle': 'حذف البرنامج',
       's1.confirmDelete': 'هل تريد حذف برنامج التوعية "{title}"؟ قد تمنع التعيينات أو الأسئلة المرتبطة الحذف.',
       's1.toastDeletedTitle': 'تم حذف البرنامج',
       's1.toastDeletedMsg': 'تم حذف برنامج التوعية #{id}.',
@@ -466,6 +482,8 @@
       's2.optionsCount': '{count} خيارات',
       's2.editBtnTitle': 'تعديل السؤال',
       's2.delBtnTitle': 'حذف السؤال',
+      's2.confirmDeleteTitle': 'حذف السؤال',
+      's2.confirmDelete': 'هل أنت متأكد من حذف السؤال #{id} وخياراته؟',
       's2.optRadioTitle': 'تحديد كإجابة صحيحة وحيدة',
       's2.optPlaceholder': 'نص خيار الإجابة {num}...',
       's2.optCorrectBadge': 'صحيح',
@@ -499,9 +517,9 @@
       's3.empty': 'لا توجد تعيينات تطابق معايير التصفية.',
       's3.viewedLabel': 'شوهد:',
       's3.doneLabel': 'أُكمل:',
-      's3.viewTitle': 'عرض التعيين',
       's3.editTitle': 'تعديل / إدارة الإعفاء',
       's3.delTitle': 'حذف التعيين',
+      's3.confirmDeleteTitle': 'حذف التعيين',
       's3.confirmDelete': 'هل تريد حذف التعيين #{id}؟ تأكد من متطلبات الاحتفاظ بالسجلات قبل حذف التدريبات المكتملة.',
       's3.toastDeletedTitle': 'تم حذف التعيين',
       's3.toastDeletedMsg': 'تم حذف التعيين #{id}.',
@@ -517,9 +535,9 @@
       'drawer.statusLabel': 'الحالة',
       'drawer.descLabel': 'الوصف',
       'drawer.descPlaceholder': 'صف أهداف التدريب والفئة المستهدفة من الموظفين...',
-      'drawer.gcsLabel': 'رفع العرض التقديمي (<code>.ppt</code> / <code>.pptx</code>) <span class="req">*</span>',
-      'drawer.dropTitle': 'انقر لاختيار ملف عرض تقديمي .ppt أو .pptx',
-      'drawer.dropSub': 'الصيغ المدعومة: .ppt, .pptx (الحد الأقصى 100 ميجابايت)',
+      'drawer.gcsLabel': 'رفع العرض التقديمي (<code>.pptx</code> فقط) <span class="req">*</span>',
+      'drawer.dropTitle': 'انقر لاختيار ملف عرض تقديمي .pptx',
+      'drawer.dropSub': 'الصيغة المدعومة: .pptx فقط (الحد الأقصى 100 ميجابايت)',
       'drawer.editPptReadonly': 'تم تعطيل استبدال العرض التقديمي أثناء تعديل برنامج موجود.',
       'drawer.passingScore': 'درجة النجاح (%)',
       'drawer.maxAttempts': 'الحد الأقصى للمحاولات (الافتراضي 3)',
@@ -533,13 +551,13 @@
       'drawer.reqQuiz': 'تفعيل الاختبار',
       'drawer.reqAck': 'يتطلب إقرارًا',
       'drawer.disabledPlaceholder': 'معطّل',
-      'drawer.errInvalidPpt': 'صيغة ملف غير صالحة. يُسمح فقط بملفات .ppt أو .pptx.',
+      'drawer.errInvalidPpt': 'صيغة ملف غير صالحة. يُسمح فقط بملفات .pptx.',
       'drawer.errFileTooLarge': 'حجم الملف يتجاوز الحد الأقصى المسموح به (100 ميجابايت).',
       'drawer.stepProcessing': 'جارٍ تجهيز ملف العرض التقديمي...',
       'drawer.stepDone': 'جاهز للرفع',
       'drawer.errTitleReq': 'عنوان البرنامج مطلوب.',
       'drawer.errVersionReq': 'رقم الإصدار مطلوب.',
-      'drawer.errPptReq': 'يجب اختيار ملف .ppt أو .pptx عند إنشاء برنامج جديد.',
+      'drawer.errPptReq': 'يجب اختيار ملف .pptx عند إنشاء برنامج جديد.',
       'drawer.errPassingRange': 'أدخل قيمة بين 0 و100.',
       'drawer.errAttemptsRange': 'أدخل قيمة بين 1 و10.',
       'drawer.errEffectiveReq': 'تاريخ بدء السريان مطلوب.',
@@ -566,7 +584,7 @@
       'ae.firstViewedLabel': 'أول مشاهدة:',
       'ae.completedLabel': 'تاريخ الإكمال:',
       'ae.exemptedByLabel': 'تم الإعفاء بواسطة:',
-      'ae.exemptedAtLabel': 'تاريخ الإعفاء:',
+      'ae.exemptedAtLabel': 'تاريخ الإفاء:',
       'ae.statusLabel': 'حالة التعيين',
       'ae.exemptedOpt': 'معفى (يتطلب مبررًا)',
       'ae.completedOpt': 'مكتمل — مقفل',
@@ -620,6 +638,13 @@
     document.querySelectorAll('[data-i18n-title]').forEach((el) => {
       el.setAttribute('title', t(el.dataset.i18nTitle));
     });
+
+    const ctxViewLbl = document.getElementById('ctx-view-label');
+    const ctxEditLbl = document.getElementById('ctx-edit-label');
+    const ctxDelLbl = document.getElementById('ctx-delete-label');
+    if (ctxViewLbl) ctxViewLbl.textContent = t('ctx.view');
+    if (ctxEditLbl) ctxEditLbl.textContent = t('ctx.edit');
+    if (ctxDelLbl) ctxDelLbl.textContent = t('ctx.delete');
   }
 
   function setLanguage(lang, persist = true) {
@@ -641,7 +666,108 @@
   }
 
   // ======================================================================
-  // 1C. NORMALIZERS & PRODUCTION STATE
+  // 1C. CUSTOM DELETE CONFIRMATION MODAL & CONTEXT MENU
+  // ======================================================================
+  const confirmDeleteBackdrop = document.getElementById('confirm-delete-backdrop');
+  const confirmDeleteTitle = document.getElementById('confirm-delete-title');
+  const confirmDeleteMessage = document.getElementById('confirm-delete-message');
+  const btnProceedConfirmDelete = document.getElementById('btn-proceed-confirm-delete');
+  const btnCancelConfirmDelete = document.getElementById('btn-cancel-confirm-delete');
+  const btnCloseConfirmDelete = document.getElementById('btn-close-confirm-delete');
+
+  let pendingDeleteCallback = null;
+
+  function openConfirmDeleteModal(title, message, onConfirm) {
+    confirmDeleteTitle.textContent = title;
+    confirmDeleteMessage.textContent = message;
+    pendingDeleteCallback = onConfirm;
+    confirmDeleteBackdrop.classList.add('open');
+  }
+
+  function closeConfirmDeleteModal() {
+    confirmDeleteBackdrop.classList.remove('open');
+    pendingDeleteCallback = null;
+  }
+
+  btnCloseConfirmDelete.addEventListener('click', closeConfirmDeleteModal);
+  btnCancelConfirmDelete.addEventListener('click', closeConfirmDeleteModal);
+  btnProceedConfirmDelete.addEventListener('click', async () => {
+    const fn = pendingDeleteCallback;
+    closeConfirmDeleteModal();
+    if (typeof fn === 'function') {
+      await fn();
+    }
+  });
+
+  // Right-Click Context Menu
+  const contextMenu = document.getElementById('row-context-menu');
+  const ctxViewBtn = document.getElementById('ctx-view');
+  const ctxEditBtn = document.getElementById('ctx-edit');
+  const ctxDeleteBtn = document.getElementById('ctx-delete');
+
+  let activeContextTarget = null;
+
+  function closeContextMenu() {
+    if (contextMenu) contextMenu.classList.remove('open');
+    document.querySelectorAll('tr.ctx-active').forEach((r) => r.classList.remove('ctx-active'));
+    activeContextTarget = null;
+  }
+
+  document.addEventListener('click', (e) => {
+    if (contextMenu && !contextMenu.contains(e.target)) closeContextMenu();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeContextMenu();
+      closeConfirmDeleteModal();
+    }
+  });
+
+  if (ctxViewBtn) {
+    ctxViewBtn.addEventListener('click', () => {
+      if (!activeContextTarget) return;
+      const { type, id } = activeContextTarget;
+      closeContextMenu();
+      if (type === 'program') openProgramDrawer('view', id);
+      else if (type === 'assignment') openAssignEditModal('view', id);
+    });
+  }
+
+  if (ctxEditBtn) {
+    ctxEditBtn.addEventListener('click', () => {
+      if (!activeContextTarget) return;
+      const { type, id } = activeContextTarget;
+      closeContextMenu();
+      if (type === 'program') openProgramDrawer('edit', id);
+      else if (type === 'assignment') openAssignEditModal('edit', id);
+    });
+  }
+
+  if (ctxDeleteBtn) {
+    ctxDeleteBtn.addEventListener('click', () => {
+      if (!activeContextTarget) return;
+      const { type, id } = activeContextTarget;
+      closeContextMenu();
+      if (type === 'program') {
+        const prog = programs.find((item) => item.awareness_id === id);
+        if (!prog) return;
+        openConfirmDeleteModal(
+          t('s1.confirmDeleteTitle'),
+          t('s1.confirmDelete', { title: prog.title }),
+          () => deleteProgramApi(id)
+        );
+      } else if (type === 'assignment') {
+        openConfirmDeleteModal(
+          t('s3.confirmDeleteTitle'),
+          t('s3.confirmDelete', { id }),
+          () => deleteAssignmentApi(id)
+        );
+      }
+    });
+  }
+
+  // ======================================================================
+  // 1D. NORMALIZERS & PRODUCTION STATE
   // ======================================================================
   function normalizeUserRecord(u) {
     const uid = Number(u.employeeId ?? u.employee_id ?? u.user_id ?? u.userId ?? u.id ?? 0);
@@ -723,7 +849,7 @@
         String(q.questionType ?? q.question_type ?? 'SINGLE').toUpperCase() === 'TRUE_FALSE' ? 'TRUE_FALSE' : 'SINGLE',
       points: Number(q.points ?? 1) || 1,
       display_order: Number(q.displayOrder ?? q.display_order ?? 1) || 1,
-      is_active:typeof q.isActive === 'boolean' ? q.isActive : Number(q.is_active ?? 1) === 1,
+      is_active: typeof q.isActive === 'boolean' ? q.isActive : Number(q.is_active ?? 1) === 1,
       options: rawOpts.map((o, idx) => ({
         option_id: Number(o.optionId ?? o.option_id ?? o.id ?? 9000 + idx),
         question_id: qId,
@@ -815,8 +941,8 @@
     el.className = `toast ${type}`;
     el.innerHTML = `
       <div>
-        <div style="font-size:12px;font-weight:700;color:var(--navy-900);">${escapeHtml(title)}</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(message)}</div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--navy-900);">${escapeHtml(title)}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(message)}</div>
       </div>
       <button type="button" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:14px;">✕</button>
     `;
@@ -825,12 +951,6 @@
     setTimeout(() => {
       if (el.parentNode) el.remove();
     }, 4500);
-  }
-
-  function updateNavCounts() {
-    document.getElementById('nav-count-programs').textContent = programs.length;
-    document.getElementById('nav-count-questions').textContent = questions.length;
-    document.getElementById('nav-count-assignments').textContent = assignments.length;
   }
 
   // --- Programs ---
@@ -852,7 +972,6 @@
           : [];
 
       programs = list.map(normalizeProgramRecord);
-      updateNavCounts();
       renderProgramsTable();
       populateQuestionProgramDropdown();
       populateAssignmentProgramFilter();
@@ -964,7 +1083,6 @@
         return false;
       }
       programs = programs.filter((p) => p.awareness_id !== programId);
-      updateNavCounts();
       renderProgramsTable();
       populateQuestionProgramDropdown();
       populateAssignmentProgramFilter();
@@ -995,7 +1113,6 @@
           : [];
 
       questions = list.map(normalizeQuestionRecord);
-      updateNavCounts();
       renderProgramsTable();
       populateQuestionProgramDropdown();
       renderQuestionsWorkspace();
@@ -1086,7 +1203,6 @@
         const aid = Number(raw.assignmentId ?? raw.assignment_id ?? raw.id ?? 0);
         return normalizeAssignmentRecord(raw, existingById.get(aid) || null);
       });
-      updateNavCounts();
       renderAssignmentsTable();
     } catch (_) {
       showToast('error', 'Load Failed', 'Could not load training assignments.');
@@ -1195,7 +1311,6 @@
       });
       if (!response.ok) throw new Error('Delete failed.');
       assignments = assignments.filter((a) => a.assignment_id !== assignmentId);
-      updateNavCounts();
       renderAssignmentsTable();
       showToast('success', t('s3.toastDeletedTitle'), t('s3.toastDeletedMsg', { id: assignmentId }));
     } catch (_) {
@@ -1255,6 +1370,7 @@
     const filtered = programs.filter((p) => {
       const matchesQ =
         !q ||
+        String(p.awareness_id).includes(q) ||
         p.title.toLowerCase().includes(q) ||
         p.version_no.toLowerCase().includes(q) ||
         (p.ppt_filename || '').toLowerCase().includes(q);
@@ -1266,7 +1382,7 @@
     if (filtered.length === 0) {
       programsTbody.innerHTML = `
         <tr>
-          <td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">
+          <td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);font-size:14px;">
             ${escapeHtml(t('s1.empty'))}
           </td>
         </tr>
@@ -1286,20 +1402,21 @@
           p.requires_quiz === 1
             ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                  <span class="badge badge-PENDING">${escapeHtml(t('s1.quizBadge', { score: p.passing_score ?? 80, attempts: p.max_attempts ?? 3 }))}</span>
-                 <button type="button" class="btn-jump-questions" data-id="${p.awareness_id}" style="background:none;border:none;color:var(--blue-700);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">
+                 <button type="button" class="btn-jump-questions" data-id="${p.awareness_id}" style="background:none;border:none;color:var(--blue-700);font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">
                    ${escapeHtml(t('s1.qsLink', { count: qCount }))}
                  </button>
                </div>`
             : `<span class="badge badge-neutral">${escapeHtml(t('s1.noQuiz'))}</span>`;
 
         return `
-          <tr>
+          <tr data-pid="${p.awareness_id}">
+            <td class="mono ltr-inline col-id-cell">#${p.awareness_id}</td>
             <td>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <strong style="color:var(--navy-900);">${escapeHtml(p.title)}</strong>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="cell-primary">${escapeHtml(p.title)}</span>
                 <span class="table-tag ltr-inline">v${escapeHtml(p.version_no)}</span>
               </div>
-              <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              <div class="cell-secondary" style="max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 ${escapeHtml(p.description || '')}
               </div>
             </td>
@@ -1307,31 +1424,42 @@
               <span class="badge badge-neutral">${escapeHtml(t(`type.${p.training_type}`))}</span>
             </td>
             <td>
-              <div style="font-weight:600;color:var(--navy-800);" dir="ltr">${escapeHtml(p.ppt_filename || '—')}</div>
+              <div style="font-weight:600;color:var(--navy-800);font-size:13.5px;" dir="ltr">${escapeHtml(p.ppt_filename || '—')}</div>
             </td>
             <td>
               ${quizBlock}
-              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+              <div class="cell-secondary" style="margin-top:4px;">
                 ${escapeHtml(t('s1.ackRequired'))} ${ackLabel}
               </div>
             </td>
             <td>
-              <div class="mono" style="font-size:11px;">${escapeHtml(t('s1.fromLabel'))} <span dir="ltr">${escapeHtml(p.effective_from)}</span></div>
-              <div class="mono" style="font-size:11px;color:var(--text-muted);">${escapeHtml(t('s1.toLabel'))} <span dir="ltr">${escapeHtml(p.effective_to || '—')}</span></div>
-              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(t('s1.dueSlaDays', { days: p.due_days }))}</div>
+              <div class="mono" style="font-size:12.5px;">${escapeHtml(t('s1.fromLabel'))} <span dir="ltr">${escapeHtml(p.effective_from)}</span></div>
+              <div class="mono" style="font-size:12px;color:var(--text-muted);">${escapeHtml(t('s1.toLabel'))} <span dir="ltr">${escapeHtml(p.effective_to || '—')}</span></div>
+              <div class="cell-secondary">${escapeHtml(t('s1.dueSlaDays', { days: p.due_days }))}</div>
             </td>
             <td>
               <span class="badge badge-${escapeHtml(p.status)}">${escapeHtml(t(`status.${p.status}`))}</span>
             </td>
-            <td style="text-align:end;white-space:nowrap;">
-              <button type="button" class="btn-ghost-icon btn-view-prog" data-id="${p.awareness_id}" title="${escapeHtml(t('s1.viewTitle'))}">👁</button>
-              <button type="button" class="btn-ghost-icon btn-edit-prog" data-id="${p.awareness_id}" title="${escapeHtml(t('s1.editTitle'))}">✎</button>
-              <button type="button" class="btn-ghost-icon danger btn-del-prog" data-id="${p.awareness_id}" title="${escapeHtml(t('s1.delTitle'))}">🗑</button>
+            <td class="col-actions-cell">
+              <div class="action-btn-group">
+                <button type="button" class="btn-ghost-icon btn-edit-prog" data-id="${p.awareness_id}" title="${escapeHtml(t('s1.editTitle'))}" aria-label="${escapeHtml(t('s1.editTitle'))}">${ICON_EDIT}</button>
+                <button type="button" class="btn-ghost-icon danger btn-del-prog" data-id="${p.awareness_id}" title="${escapeHtml(t('s1.delTitle'))}" aria-label="${escapeHtml(t('s1.delTitle'))}">${ICON_DELETE}</button>
+              </div>
             </td>
           </tr>
         `;
       })
       .join('');
+
+    programsTbody.querySelectorAll('tr[data-pid]').forEach((row) => {
+      row.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll('tr.ctx-active').forEach((r) => r.classList.remove('ctx-active'));
+        row.classList.add('ctx-active');
+        openProgramDrawer('view', Number(row.dataset.pid));
+      });
+    });
 
     programsTbody.querySelectorAll('.btn-jump-questions').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1340,22 +1468,20 @@
       });
     });
 
-    programsTbody.querySelectorAll('.btn-view-prog').forEach((btn) => {
-      btn.addEventListener('click', () => openProgramDrawer('view', Number(btn.dataset.id)));
-    });
-
     programsTbody.querySelectorAll('.btn-edit-prog').forEach((btn) => {
       btn.addEventListener('click', () => openProgramDrawer('edit', Number(btn.dataset.id)));
     });
 
     programsTbody.querySelectorAll('.btn-del-prog').forEach((btn) => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const id = Number(btn.dataset.id);
         const prog = programs.find((item) => item.awareness_id === id);
         if (!prog) return;
-        const confirmed = window.confirm(t('s1.confirmDelete', { title: prog.title }));
-        if (!confirmed) return;
-        await deleteProgramApi(id);
+        openConfirmDeleteModal(
+          t('s1.confirmDeleteTitle'),
+          t('s1.confirmDelete', { title: prog.title }),
+          () => deleteProgramApi(id)
+        );
       });
     });
   }
@@ -1365,7 +1491,7 @@
   progFilterType.addEventListener('change', renderProgramsTable);
 
   // ======================================================================
-  // 5. PROGRAM SLIDE-OVER DRAWER
+  // 5. PROGRAM MODAL (CREATE / EDIT / VIEW)
   // ======================================================================
   const drawerBackdrop = document.getElementById('program-drawer-backdrop');
   const drawerTitleEl = document.getElementById('drawer-title');
@@ -1568,6 +1694,7 @@
 
   function closeProgramDrawer() {
     drawerBackdrop.classList.remove('open');
+    document.querySelectorAll('tr.ctx-active').forEach((r) => r.classList.remove('ctx-active'));
   }
 
   document.getElementById('btn-new-program').addEventListener('click', () => openProgramDrawer('create'));
@@ -1585,13 +1712,14 @@
     if (drawerMode === 'create') pptFileInput.click();
   });
 
+  // Strict .pptx ONLY validation
   pptFileInput.addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     document.getElementById('err-p-ppt').textContent = '';
 
     const ext = file.name.split('.').pop().toLowerCase();
-    if (ext !== 'ppt' && ext !== 'pptx') {
+    if (ext !== 'pptx') {
       document.getElementById('err-p-ppt').textContent = t('drawer.errInvalidPpt');
       pptFileInput.value = '';
       return;
@@ -1677,7 +1805,6 @@
       }
 
       if (ok) {
-        updateNavCounts();
         renderProgramsTable();
         populateQuestionProgramDropdown();
         populateAssignmentProgramFilter();
@@ -1827,7 +1954,7 @@
         const rowClass = opt.is_correct === 1 ? 'option-row correct' : 'option-row';
         const removeBtn =
           !isEdit && !isTF && draftOptions.length > 2
-            ? `<button type="button" class="btn-ghost-icon danger btn-remove-opt" data-idx="${idx}" title="${escapeHtml(t('s2.optDelTitle'))}">✕</button>`
+            ? `<button type="button" class="btn-ghost-icon danger btn-remove-opt" data-idx="${idx}" title="${escapeHtml(t('s2.optDelTitle'))}" style="width:28px;height:28px;">✕</button>`
             : '';
         const correctTag =
           opt.is_correct === 1
@@ -1837,7 +1964,7 @@
         return `
           <div class="${rowClass}">
             <input type="radio" name="correct_option_radio" ${checked} data-idx="${idx}" title="${escapeHtml(t('s2.optRadioTitle'))}" ${isEdit ? 'disabled' : ''} />
-            <span class="mono ltr-inline" style="font-size:11px;color:var(--text-light);width:18px;">${idx + 1}.</span>
+            <span class="mono ltr-inline" style="font-size:12px;color:var(--text-light);width:18px;">${idx + 1}.</span>
             <input type="text" class="opt-text-input" data-idx="${idx}" value="${escapeHtml(opt.option_text)}" placeholder="${escapeHtml(t('s2.optPlaceholder', { num: idx + 1 }))}" ${isTF || isEdit ? 'disabled' : ''} />
             ${correctTag}
             ${removeBtn}
@@ -1898,7 +2025,7 @@
 
     if (progQs.length === 0) {
       questionsListContainer.innerHTML = `
-        <div style="padding:28px 16px;text-align:center;color:var(--text-muted);font-size:12px;">
+        <div style="padding:28px 16px;text-align:center;color:var(--text-muted);font-size:13px;">
           ${escapeHtml(t('s2.emptyList'))}
         </div>
       `;
@@ -1910,26 +2037,31 @@
         const isSelected = editingQuestionId === q.question_id;
         const prog = programs.find((p) => p.awareness_id === q.awareness_id);
         const progTag = isAll && prog
-          ? `<div style="font-size:10.5px;color:var(--primary-text);font-weight:600;margin-top:4px;">${escapeHtml(prog.title)}</div>`
+          ? `<div style="font-size:11.5px;color:var(--primary-text);font-weight:600;margin-top:4px;">${escapeHtml(prog.title)}</div>`
           : '';
+        const activeBadge = q.is_active === false
+          ? `<span class="badge badge-CLOSED" style="font-size:10px;">${escapeHtml(t('s2.inactiveBadge'))}</span>`
+          : '';
+
         return `
           <div class="q-list-item ${isSelected ? 'selected' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <span class="mono ltr-inline" style="font-size:11px;font-weight:700;color:var(--blue-700);">Q${q.display_order}</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="mono ltr-inline" style="font-size:12px;font-weight:700;color:var(--blue-700);">Q${q.display_order}</span>
                 <span class="badge badge-neutral">${escapeHtml(t(`qtype.${q.question_type}`))}</span>
-                <span style="font-size:11px;color:var(--text-muted);">${escapeHtml(t('s2.ptsUnit', { pts: q.points }))}</span>
+                ${activeBadge}
+                <span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(t('s2.ptsUnit', { pts: q.points }))}</span>
               </div>
-              <div style="display:flex;gap:3px;">
-                <button type="button" class="btn-ghost-icon btn-edit-q" data-qid="${q.question_id}" title="${escapeHtml(t('s2.editBtnTitle'))}">✎</button>
-                <button type="button" class="btn-ghost-icon danger btn-del-q" data-qid="${q.question_id}" title="${escapeHtml(t('s2.delBtnTitle'))}">🗑</button>
+              <div class="action-btn-group">
+                <button type="button" class="btn-ghost-icon btn-edit-q" data-qid="${q.question_id}" title="${escapeHtml(t('s2.editBtnTitle'))}" style="width:30px;height:30px;">${ICON_EDIT}</button>
+                <button type="button" class="btn-ghost-icon danger btn-del-q" data-qid="${q.question_id}" title="${escapeHtml(t('s2.delBtnTitle'))}" style="width:30px;height:30px;">${ICON_DELETE}</button>
               </div>
             </div>
             ${progTag}
-            <div style="font-size:12px;font-weight:500;color:var(--navy-900);margin-top:6px;">
+            <div style="font-size:13.5px;font-weight:600;color:var(--navy-900);margin-top:6px;">
               ${escapeHtml(q.question_text)}
             </div>
-            <div style="font-size:10.5px;color:var(--text-light);margin-top:5px;">
+            <div style="font-size:11.5px;color:var(--text-light);margin-top:5px;">
               ${escapeHtml(t('s2.optionsCount', { count: q.options.length }))}
             </div>
           </div>
@@ -1942,20 +2074,25 @@
     });
 
     questionsListContainer.querySelectorAll('.btn-del-q').forEach((btn) => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const qid = Number(btn.dataset.qid);
-        try {
-          await deleteQuestionWithOptionsApi(qid);
-          questions = questions.filter((item) => item.question_id !== qid);
-          if (editingQuestionId === qid) resetQuestionEditor();
-          updateNavCounts();
-          renderProgramsTable();
-          populateQuestionProgramDropdown();
-          renderQuestionsWorkspace();
-          showToast('warning', t('s2.toastDeletedTitle'), t('s2.toastDeletedMsg', { id: qid }));
-        } catch (err) {
-          showToast('error', 'Delete Blocked', err.message);
-        }
+        openConfirmDeleteModal(
+          t('s2.confirmDeleteTitle'),
+          t('s2.confirmDelete', { id: qid }),
+          async () => {
+            try {
+              await deleteQuestionWithOptionsApi(qid);
+              questions = questions.filter((item) => item.question_id !== qid);
+              if (editingQuestionId === qid) resetQuestionEditor();
+              renderProgramsTable();
+              populateQuestionProgramDropdown();
+              renderQuestionsWorkspace();
+              showToast('warning', t('s2.toastDeletedTitle'), t('s2.toastDeletedMsg', { id: qid }));
+            } catch (err) {
+              showToast('error', 'Delete Blocked', err.message);
+            }
+          }
+        );
       });
     });
   }
@@ -2031,7 +2168,7 @@
           questionText: promptText,
           points: pointsVal,
           displayOrder: orderVal,
-          isActive:isActiveVal
+          isActive: isActiveVal
         };
         await patchQuestionApi(editingQuestionId, patchBody);
         await getQuestionsApi();
@@ -2122,6 +2259,7 @@
       const matchesStatus = statusFilter === 'ALL' || a.status === statusFilter;
       const matchesQ =
         !q ||
+        String(a.assignment_id).includes(q) ||
         String(a.user_id).includes(q) ||
         (user &&
           (user.full_name.toLowerCase().includes(q) ||
@@ -2221,7 +2359,7 @@
     if (filtered.length === 0) {
       assignmentsTbody.innerHTML = `
         <tr>
-          <td colspan="8" style="text-align:center;padding:28px;color:var(--text-muted);">
+          <td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);font-size:14px;">
             ${escapeHtml(t('s3.empty'))}
           </td>
         </tr>
@@ -2237,41 +2375,48 @@
         const reasonText = I18N.en[reasonKey] ? t(reasonKey) : a.assignment_reason;
 
         return `
-          <tr>
-            <td class="mono ltr-inline" style="color:var(--text-muted);">#${a.assignment_id}</td>
+          <tr data-aid="${a.assignment_id}">
+            <td class="mono ltr-inline col-id-cell">#${a.assignment_id}</td>
             <td>
-              <div style="font-weight:700;color:var(--navy-900);">${escapeHtml(user ? user.full_name : `${t('common.unknown')} #${a.user_id}`)}</div>
-              <div class="mono" style="font-size:11px;color:var(--text-muted);">
+              <div class="cell-primary">${escapeHtml(user ? user.full_name : `${t('common.unknown')} #${a.user_id}`)}</div>
+              <div class="mono cell-secondary">
                 <span dir="ltr">Civil ID: ${escapeHtml(user ? user.civil_id || user.emp_code : '—')}</span>
               </div>
-              <div style="font-size:11px;color:var(--text-light);">${escapeHtml(user ? user.department : '')}</div>
+              <div style="font-size:12px;color:var(--text-light);">${escapeHtml(user ? user.department : '')}</div>
             </td>
             <td>
-              <div style="font-weight:600;color:var(--navy-800);">${escapeHtml(prog ? prog.title : `#${a.awareness_id}`)}</div>
+              <div style="font-weight:600;color:var(--navy-800);font-size:14px;">${escapeHtml(prog ? prog.title : `#${a.awareness_id}`)}</div>
             </td>
             <td>
               <span class="badge badge-neutral">${escapeHtml(reasonText)}</span>
             </td>
-            <td class="mono ltr-inline" style="font-size:11.5px;">${escapeHtml(a.due_date || '—')}</td>
+            <td class="mono ltr-inline" style="font-size:13px;font-weight:600;">${escapeHtml(a.due_date || '—')}</td>
             <td>
               <span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(t(`status.${a.status}`))}</span>
             </td>
-            <td style="font-size:11px;color:var(--text-muted);">
+            <td style="font-size:12px;color:var(--text-muted);line-height:1.5;">
               <div>${escapeHtml(t('s3.viewedLabel'))} <span class="mono ltr-inline">${escapeHtml(formatTimestamp(a.first_viewed_at))}</span></div>
               <div>${escapeHtml(t('s3.doneLabel'))} <span class="mono ltr-inline">${escapeHtml(formatTimestamp(a.completed_at))}</span></div>
             </td>
-            <td style="text-align:end;white-space:nowrap;">
-              <button type="button" class="btn-ghost-icon btn-view-assign" data-aid="${a.assignment_id}" title="${escapeHtml(t('s3.viewTitle'))}">👁</button>
-              <button type="button" class="btn-ghost-icon btn-edit-assign" data-aid="${a.assignment_id}" title="${escapeHtml(t('s3.editTitle'))}">✎</button>
-              <button type="button" class="btn-ghost-icon danger btn-del-assign" data-aid="${a.assignment_id}" title="${escapeHtml(t('s3.delTitle'))}">🗑</button>
+            <td class="col-actions-cell">
+              <div class="action-btn-group">
+                <button type="button" class="btn-ghost-icon btn-edit-assign" data-aid="${a.assignment_id}" title="${escapeHtml(t('s3.editTitle'))}" aria-label="${escapeHtml(t('s3.editTitle'))}">${ICON_EDIT}</button>
+                <button type="button" class="btn-ghost-icon danger btn-del-assign" data-aid="${a.assignment_id}" title="${escapeHtml(t('s3.delTitle'))}" aria-label="${escapeHtml(t('s3.delTitle'))}">${ICON_DELETE}</button>
+              </div>
             </td>
           </tr>
         `;
       })
       .join('');
 
-    assignmentsTbody.querySelectorAll('.btn-view-assign').forEach((btn) => {
-      btn.addEventListener('click', () => openAssignEditModal('view', Number(btn.dataset.aid)));
+    assignmentsTbody.querySelectorAll('tr[data-aid]').forEach((row) => {
+      row.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll('tr.ctx-active').forEach((r) => r.classList.remove('ctx-active'));
+        row.classList.add('ctx-active');
+        openAssignEditModal('view', Number(row.dataset.aid));
+      });
     });
 
     assignmentsTbody.querySelectorAll('.btn-edit-assign').forEach((btn) => {
@@ -2279,11 +2424,13 @@
     });
 
     assignmentsTbody.querySelectorAll('.btn-del-assign').forEach((btn) => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const aid = Number(btn.dataset.aid);
-        const confirmed = window.confirm(t('s3.confirmDelete', { id: aid }));
-        if (!confirmed) return;
-        await deleteAssignmentApi(aid);
+        openConfirmDeleteModal(
+          t('s3.confirmDeleteTitle'),
+          t('s3.confirmDelete', { id: aid }),
+          () => deleteAssignmentApi(aid)
+        );
       });
     });
   }
@@ -2295,6 +2442,11 @@
   // --- Create Assignment Modal ---
   const assignCreateBackdrop = document.getElementById('assign-create-backdrop');
   const acProgramSelect = document.getElementById('ac-program');
+  const acProgramPicker = document.getElementById('ac-program-picker');
+  const acProgramTrigger = document.getElementById('ac-program-trigger');
+  const acProgramTriggerText = document.getElementById('ac-program-trigger-text');
+  const acProgramSearch = document.getElementById('ac-program-search');
+  const acProgramOptions = document.getElementById('ac-program-options');
   const acUserSearch = document.getElementById('ac-user-search');
   const acUserList = document.getElementById('ac-user-list');
   const acSelectedCountLabel = document.getElementById('ac-selected-count');
@@ -2303,10 +2455,157 @@
   const acError = document.getElementById('assign-create-error');
 
   let selectedUserIds = new Set();
+function getAssignableProgramsPool() {
+    const assignable = programs.filter((p) => p.status === 'ACTIVE');
+    return assignable.length > 0 ? assignable : programs;
+  }
+
+  function closeProgramPicker() {
+    if (!acProgramPicker) return;
+    acProgramPicker.classList.remove('open');
+    acProgramTrigger?.setAttribute('aria-expanded', 'false');
+  }
+
+  function syncProgramPickerTrigger() {
+    if (!acProgramTriggerText) return;
+    const selectedId = Number(acProgramSelect.value);
+    const prog = programs.find((p) => p.awareness_id === selectedId);
+    if (!prog) {
+      acProgramTriggerText.className = 'cs-placeholder';
+      acProgramTriggerText.textContent = 'Select an awareness program...';
+      return;
+    }
+    acProgramTriggerText.className = '';
+    acProgramTriggerText.innerHTML = `<strong>${escapeHtml(prog.title)}</strong> <span class="cs-badge-ver" style="margin-inline-start:6px;">v${escapeHtml(prog.version_no)}</span> <span class="cs-badge-sla" style="margin-inline-start:4px;">SLA: ${prog.due_days}d</span>`;
+  }
+
+  function renderProgramPickerOptions() {
+    if (!acProgramOptions) return;
+    const q = (acProgramSearch?.value || '').trim().toLowerCase();
+    const selectedId = Number(acProgramSelect.value);
+    const pool = getAssignableProgramsPool();
+
+    const filtered = pool.filter(
+      (p) =>
+        !q ||
+        p.title.toLowerCase().includes(q) ||
+        String(p.version_no).toLowerCase().includes(q)
+    );
+
+    if (filtered.length === 0) {
+      acProgramOptions.innerHTML = `<div class="cs-empty">No matching programs found.</div>`;
+      return;
+    }
+
+    acProgramOptions.innerHTML = filtered
+      .map((p) => {
+        const isSelected = p.awareness_id === selectedId;
+        return `
+          <div class="cs-option-item ${isSelected ? 'selected' : ''}" data-pid="${p.awareness_id}" role="option" aria-selected="${isSelected}">
+            <span class="cs-opt-title">${escapeHtml(p.title)}</span>
+            <span class="cs-opt-meta">
+              <span class="cs-badge-ver">v${escapeHtml(p.version_no)}</span>
+              <span class="cs-badge-sla">SLA: ${p.due_days}d</span>
+            </span>
+          </div>
+        `;
+      })
+      .join('');
+
+    acProgramOptions.querySelectorAll('.cs-option-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        acProgramSelect.value = item.dataset.pid;
+        acProgramSelect.dispatchEvent(new Event('change'));
+        syncProgramPickerTrigger();
+        renderProgramPickerOptions();
+        closeProgramPicker();
+      });
+    });
+  }
+
+  if (acProgramTrigger) {
+    acProgramTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = acProgramPicker.classList.toggle('open');
+      acProgramTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen) {
+        if (acProgramSearch) acProgramSearch.value = '';
+        renderProgramPickerOptions();
+        setTimeout(() => acProgramSearch?.focus(), 20);
+      }
+    });
+  }
+
+  if (acProgramSearch) {
+    let activeProgramIdx = -1;
+
+  function highlightProgramOption(index) {
+    if (!acProgramOptions) return;
+    const items = Array.from(acProgramOptions.querySelectorAll('.cs-option-item'));
+    if (items.length === 0) return;
+
+    items.forEach((el) => el.classList.remove('active-key'));
+    activeProgramIdx = (index + items.length) % items.length;
+    const target = items[activeProgramIdx];
+    target.classList.add('active-key');
+    target.scrollIntoView({ block: 'nearest' });
+  }
+
+  if (acProgramSearch) {
+    acProgramSearch.addEventListener('input', () => {
+      activeProgramIdx = -1;
+      renderProgramPickerOptions();
+    });
+
+    acProgramSearch.addEventListener('click', (e) => e.stopPropagation());
+
+    acProgramSearch.addEventListener('keydown', (e) => {
+      const items = acProgramOptions ? acProgramOptions.querySelectorAll('.cs-option-item') : [];
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (items.length > 0) highlightProgramOption(activeProgramIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (items.length > 0) highlightProgramOption(activeProgramIdx - 1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (activeProgramIdx >= 0 && items[activeProgramIdx]) {
+          items[activeProgramIdx].click();
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeProgramPicker();
+        acProgramTrigger?.focus();
+      }
+    });
+  }
+ 
+  }
+
+  document.addEventListener('click', (e) => {
+    if (acProgramPicker && !acProgramPicker.contains(e.target)) {
+      closeProgramPicker();
+    }
+  });
+
+  function getUserUniqueKey(u) {
+    return String(u.civil_id || u.emp_code || u.user_id).trim();
+  }
 
   function renderUserChecklist() {
-    const q = (acUserSearch.value || '').trim().toLowerCase();
-    const filteredUsers = IT_DB_USERS.filter(
+    if (!acUserList) return;
+    const q = (acUserSearch?.value || '').trim().toLowerCase();
+
+    // Remove duplicate employees (unique by civil_id / emp_code / user_id)
+    const seen = new Set();
+    const uniqueUsers = IT_DB_USERS.filter((u) => {
+      const key = getUserUniqueKey(u);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    const filteredUsers = uniqueUsers.filter(
       (u) =>
         !q ||
         u.full_name.toLowerCase().includes(q) ||
@@ -2320,16 +2619,22 @@
       acSelectedCountLabel.textContent = t('ac.selectedCount', { count: selectedUserIds.size });
     }
 
+    if (filteredUsers.length === 0) {
+      acUserList.innerHTML = `<div style="padding:12px;text-align:center;color:var(--text-muted);font-size:13px;">No matching employees found.</div>`;
+      return;
+    }
+
     acUserList.innerHTML = filteredUsers
       .map((u) => {
-        const isChecked = selectedUserIds.has(u.user_id);
+        const key = getUserUniqueKey(u);
+        const isChecked = selectedUserIds.has(key);
         return `
           <label class="user-check-row ${isChecked ? 'checked' : ''}">
             <div style="display:flex;align-items:center;gap:8px;">
-              <input type="checkbox" value="${u.user_id}" ${isChecked ? 'checked' : ''} />
+              <input type="checkbox" value="${escapeHtml(key)}" ${isChecked ? 'checked' : ''} />
               <div>
-                <div style="font-weight:600;color:var(--navy-900);">${escapeHtml(u.full_name)}</div>
-                <div style="font-size:11px;color:var(--text-muted);">
+                <div style="font-weight:600;color:var(--navy-900);font-size:13.5px;">${escapeHtml(u.full_name)}</div>
+                <div style="font-size:12px;color:var(--text-muted);">
                   ${escapeHtml(u.department)} • <span dir="ltr">Civil ID: ${escapeHtml(u.civil_id || u.emp_code)}</span>
                 </div>
               </div>
@@ -2341,9 +2646,9 @@
 
     acUserList.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
       cb.addEventListener('change', () => {
-        const uid = Number(cb.value);
-        if (cb.checked) selectedUserIds.add(uid);
-        else selectedUserIds.delete(uid);
+        const key = cb.value;
+        if (cb.checked) selectedUserIds.add(key);
+        else selectedUserIds.delete(key);
         renderUserChecklist();
       });
     });
@@ -2359,7 +2664,7 @@
 
   async function openAssignCreateModal() {
     selectedUserIds = new Set();
-    acUserSearch.value = '';
+    if (acUserSearch) acUserSearch.value = '';
     acReasonSelect.value = 'ANNUAL';
     acError.style.display = 'none';
 
@@ -2371,6 +2676,9 @@
       .join('');
 
     updateAcDueDateFromProgram();
+    syncProgramPickerTrigger();
+    renderProgramPickerOptions();
+    closeProgramPicker();
     renderUserChecklist();
     assignCreateBackdrop.classList.add('open');
 
@@ -2382,7 +2690,9 @@
   document.getElementById('btn-close-assign-create').addEventListener('click', () => assignCreateBackdrop.classList.remove('open'));
   document.getElementById('btn-cancel-assign-create').addEventListener('click', () => assignCreateBackdrop.classList.remove('open'));
   acProgramSelect.addEventListener('change', updateAcDueDateFromProgram);
-  acUserSearch.addEventListener('input', renderUserChecklist);
+  if (acUserSearch) {
+    acUserSearch.addEventListener('input', renderUserChecklist);
+  }
 
   document.getElementById('btn-submit-assign-create').addEventListener('click', async () => {
     acError.style.display = 'none';
@@ -2403,15 +2713,26 @@
       return;
     }
 
+    const userIdsArr = Array.from(selectedUserIds)
+      .map((key) => {
+        const match = IT_DB_USERS.find((u) => getUserUniqueKey(u) === key);
+        return match ? match.user_id : Number(key);
+      })
+      .filter((id) => Number.isFinite(id) && id > 0);
+
+    if (userIdsArr.length === 0) {
+      acError.textContent = 'Could not resolve valid employee ID(s) for the selected user(s).';
+      acError.style.display = 'block';
+      return;
+    }
+
     const nowIso = new Date().toISOString();
-    const userIdsArr = Array.from(selectedUserIds);
     const submitBtn = document.getElementById('btn-submit-assign-create');
     submitBtn.disabled = true;
 
     try {
       await createAssignmentsApi(awarenessId, userIdsArr, reason, dueDate, nowIso);
       await getAssignmentsApi();
-      updateNavCounts();
       renderAssignmentsTable();
       assignCreateBackdrop.classList.remove('open');
       showToast('success', t('ac.toastCreatedTitle', { count: userIdsArr.length }), t('ac.toastCreatedMsg'));
@@ -2512,8 +2833,14 @@
     assignEditBackdrop.classList.add('open');
   }
 
-  document.getElementById('btn-close-assign-edit').addEventListener('click', () => assignEditBackdrop.classList.remove('open'));
-  btnCancelAssignEdit.addEventListener('click', () => assignEditBackdrop.classList.remove('open'));
+  document.getElementById('btn-close-assign-edit').addEventListener('click', () => {
+    assignEditBackdrop.classList.remove('open');
+    document.querySelectorAll('tr.ctx-active').forEach((r) => r.classList.remove('ctx-active'));
+  });
+  btnCancelAssignEdit.addEventListener('click', () => {
+    assignEditBackdrop.classList.remove('open');
+    document.querySelectorAll('tr.ctx-active').forEach((r) => r.classList.remove('ctx-active'));
+  });
   btnAeSwitchEdit.addEventListener('click', () => openAssignEditModal('edit', editingAssignmentId));
   aeStatusSelect.addEventListener('change', syncExemptionBoxVisibility);
 
@@ -2602,7 +2929,6 @@
   } catch (_) {}
 
   setLanguage(initialLang, false);
-  updateNavCounts();
   renderProgramsTable();
   populateQuestionProgramDropdown();
   resetQuestionEditor();
