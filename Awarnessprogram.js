@@ -953,8 +953,33 @@
     }, 4500);
   }
 
+function renderTableLoading(tbodyEl, colspan, message = 'Loading...') {
+    if (!tbodyEl) return;
+    tbodyEl.innerHTML = `
+      <tr>
+        <td colspan="${colspan}">
+          <div class="loading-state-box">
+            <div class="spinner-ring" aria-hidden="true"></div>
+            <span>${escapeHtml(message)}</span>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
+  function renderListLoading(containerEl, message = 'Loading...') {
+    if (!containerEl) return;
+    containerEl.innerHTML = `
+      <div class="loading-state-box">
+        <div class="spinner-ring" aria-hidden="true"></div>
+        <span>${escapeHtml(message)}</span>
+      </div>
+    `;
+  }
+
   // --- Programs ---
   async function getProgramsApi() {
+    renderTableLoading(programsTbody, 8, 'Loading awareness programs...');
     try {
       const response = await safeFetch(PROGRAMS_API, {
         method: 'GET',
@@ -1096,6 +1121,7 @@
 
   // --- Questions ---
   async function getQuestionsApi() {
+    renderListLoading(questionsListContainer, 'Loading questions...');
     try {
       const response = await safeFetch(ALL_QUESTIONS_WITH_OPTIONS_API, {
         method: 'GET',
@@ -1182,6 +1208,7 @@
   }
 
   async function getAssignmentsApi() {
+    renderTableLoading(assignmentsTbody, 8, 'Loading assignments...');
     try {
       const response = await safeFetch(ASSIGNMENTS_API, {
         method: 'GET',
