@@ -592,13 +592,6 @@ html[dir="rtl"] .main-area {
   border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring);
 }
 
-
-
-.form-group select#ac-user-select:focus {
-  border-color: var(--primary) !important;
-  box-shadow: 0 0 0 3px var(--primary-ring) !important;
-}
-
 .checkbox-label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--secondary); }
 .field-error { font-size: 11.5px; color: #dc2626; min-height: 14px; }
 .form-error-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: 6px; font-size: 13px; }

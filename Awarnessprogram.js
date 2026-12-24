@@ -1,4 +1,4 @@
-(function () {
+ (function () {
   'use strict';
 
   function resolveCurrentAdmin() {
@@ -2169,7 +2169,30 @@ function renderTableLoading(tbodyEl, colspan, message = 'Loading...') {
     renderDraftOptions();
   });
 
-  document.getElementById('btn-reset-question').addEventListener('click', resetQuestionEditor);
+  
+  document.getElementById('btn-reset-question').addEventListener('click', () => {
+  resetQuestionEditor();
+
+  const editorPanel = document.querySelector('.q-editor-panel');
+  if (editorPanel) {
+    editorPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // 2. Soft orange highlight flash
+    editorPanel.style.transition = 'box-shadow 0.25s ease, border-color 0.25s ease';
+    editorPanel.style.borderColor = '#fd7d0b';
+    editorPanel.style.boxShadow = '0 0 0 3px rgba(253, 125, 11, 0.2)';
+    setTimeout(() => {
+      editorPanel.style.borderColor = '';
+      editorPanel.style.boxShadow = '';
+    }, 900);
+  }
+
+  if (qTextInput) {
+    setTimeout(() => qTextInput.focus(), 120);
+  }
+
+  showToast('info', 'New Question Ready', 'Editor cleared. Enter your new question prompt.');
+});
+
   btnCancelQEdit.addEventListener('click', resetQuestionEditor);
 
   document.getElementById('question-form').addEventListener('submit', async (e) => {
@@ -2578,7 +2601,6 @@ function getAssignableProgramsPool() {
     target.scrollIntoView({ block: 'nearest' });
   }
 
-  if (acProgramSearch) {
     acProgramSearch.addEventListener('input', () => {
       activeProgramIdx = -1;
       renderProgramPickerOptions();
@@ -2607,7 +2629,6 @@ function getAssignableProgramsPool() {
     });
   }
  
-  }
 
   document.addEventListener('click', (e) => {
     if (acProgramPicker && !acProgramPicker.contains(e.target)) {
